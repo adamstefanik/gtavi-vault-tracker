@@ -1,0 +1,4 @@
+# Skip configuration for VaultTrackerCoreTests module
+
+#build:
+#  contents:
