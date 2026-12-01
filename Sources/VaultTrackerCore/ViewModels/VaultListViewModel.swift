@@ -61,6 +61,17 @@ public final class VaultListViewModel {
         if isTrophyUnlocked && !wasUnlocked { trophyUnlockCount += 1 }
     }
 
+    /// Text of the unobtrusive banner, nil when there is nothing to report.
+    public var syncBanner: String? {
+        switch repository.syncStatus {
+        case .offline: "OFFLINE // CACHED INTEL"
+        case .failed: "SYNC FAILED // CACHED INTEL"
+        case .idle, .syncing, .synced: nil
+        }
+    }
+
+    public func sync() async { await repository.sync() }
+
     private func vaults(for filter: VaultFilter) -> [Vault] {
         switch filter {
         case .all: repository.vaults
