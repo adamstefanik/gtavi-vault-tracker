@@ -7,7 +7,7 @@ struct RootView: View {
     @State private var listModel: VaultListViewModel
 
     init() {
-        let repository = VaultRepository(persistence: PersistenceService())
+        let repository = VaultRepository(persistence: PersistenceService(), catalogService: CatalogService())
         _repository = State(initialValue: repository)
         _listModel = State(initialValue: VaultListViewModel(repository: repository))
     }
@@ -23,6 +23,9 @@ struct RootView: View {
         }
         .environment(repository)
         .preferredColorScheme(.dark)
-        .task { repository.load() }
+        .task {
+            repository.load()
+            await repository.sync()
+        }
     }
 }

@@ -22,6 +22,11 @@ struct VaultListView: View {
         case .loaded:
             ScrollView {
                 LazyVStack(spacing: 12) {
+                    if let banner = model.syncBanner {
+                        Label(banner, systemImage: "wifi.slash")
+                            .font(.caption.monospaced().bold())
+                            .foregroundStyle(InterimStyle.amber)
+                    }
                     DossierHeader(model: model)
                     TrophyCard(model: model)
                     filterPills
@@ -29,6 +34,8 @@ struct VaultListView: View {
                 }
                 .padding(16)
             }
+            // Unstructured task: SwiftUI may cancel the refresh action when the list re-renders mid-request.
+            .refreshable { await Task { await model.sync() }.value }
         }
     }
 
