@@ -9,27 +9,23 @@ Plán práce a issues sú v `ROADMAP.md`. Katalóg trezorov (dáta) je v `api/va
 
 - Predmet: Programovanie mobilných aplikácií (AP5PM), práca vo dvojici, **cieľová známka A**.
 - **Termín odovzdania: nedeľa 6. 12. 2026.** Dnes je pondelok 30. 11. 2026 → 6 dní.
-- Na hodnotenie je povinné **Android APK** + Git repozitár s priebežnou históriou commitov **oboch** členov.
+- Odovzdáva sa Git repozitár s priebežnou históriou commitov **oboch** členov.
 - Obhajoba: 4 min ukážka + 2 min otázky. Obaja členovia musia rozumieť celému riešeniu.
 - Požiadavky na A (všetky musia byť splnené):
   - E: funkčná aplikácia, vlastná ikona, viac obrazoviek s navigáciou, používateľský vstup, Git.
   - D: perzistentné ukladanie dát.
   - C/B: viac pokročilých funkcií → v tejto appke **REST API (sync katalógu), GPS, lokálne notifikácie, Share**.
   - A: čistá architektúra (MVVM), prepracované UX, robustnosť, **offline režim**, **automatizované testy**.
-- Pravidlo: **stabilita > rozsah**. Radšej menej funkcií, ktoré fungujú bezchybne na iOS aj Androide.
+- Pravidlo: **stabilita > rozsah**. Radšej menej funkcií, ktoré fungujú bezchybne.
 
 ## 1. Technológia
 
-- **Swift + SwiftUI**, vývoj a úpravy v **Xcode**. Primárna platforma je **iOS**.
-- Android APK cez **Skip** (skip.dev, open source), ktorý z toho istého kódu vyrobí Jetpack Compose.
-- Pred použitím akéhokoľvek API over v dokumentácii Skip, či je na Androide podporované
-  (Supported SwiftUI, Skip Module Index). Platformovo špecifický kód daj do `#if SKIP` / `#if os(Android)`.
-- Ikony: SF Symbols. Skip mapuje iba časť symbolov na Material ikony, takže pri každom over Android výstup.
-  Ak symbol nie je podporovaný, použi vlastnú ikonu z Assets.
-- Fonty: Space Grotesk (texty) + JetBrains Mono (taktické dáta), obe OFL. Over registráciu fontov aj
-  na Androide. Fallback: systémový font a `.monospaced` dizajn.
-- Žiadne zbytočné závislosti. Každú pridanú knižnicu zdôvodni v PR a over jej podporu v Skip.
-- Po každom väčšom kroku over **aj Android build** (emulátor + základný prechod appkou).
+- **Swift + SwiftUI**, vývoj a úpravy výhradne v **Xcode**. Cieľ: **iPhone, iOS 17+**.
+- Ikony: SF Symbols, prípadne vlastné z Assets.
+- Fonty: Space Grotesk (texty) + JetBrains Mono (taktické dáta), obe OFL.
+  Fallback: systémový font a `.monospaced` dizajn.
+- Žiadne zbytočné závislosti. Každú pridanú knižnicu zdôvodni v PR.
+- Po každom väčšom kroku over build a základný prechod appkou v simulátore.
 
 ## 2. O aplikácii
 
@@ -131,9 +127,8 @@ struct Catalog: Codable { let version: Int; let updatedAt: String; let vaults: [
 - **Lokálne notifikácie** (`NotificationService`): na detaile vaultu s heist plánom sa dá nastaviť
   „Remind me before the cash truck window“ (napr. 14:00 → pripomienka 13:45). V Settings je toggle.
 - **Share**: `ShareLink` s textovým briefingom vaultu (názov, payout, entry, getaway).
-- **Haptika** pri označení vaultu ako vykradnutého a pri odomknutí trofeje (iOS, na Androide ak to Skip podporuje).
-- Oprávnenia: iOS `Info.plist` (`NSLocationWhenInUseUsageDescription`, notifikácie žiadané za behu),
-  Android `AndroidManifest.xml` (`ACCESS_FINE_LOCATION`/`COARSE`, `POST_NOTIFICATIONS`, `INTERNET`) + runtime žiadosti.
+- **Haptika** pri označení vaultu ako vykradnutého a pri odomknutí trofeje.
+- Oprávnenia: iOS `Info.plist` (`NSLocationWhenInUseUsageDescription`, notifikácie žiadané za behu).
 
 ## 7. Dizajn systém
 
@@ -160,14 +155,14 @@ struct Catalog: Codable { let version: Int; let updatedAt: String; let vaults: [
 - Musí byť **výrazne rozmazanejšie** ako v pôvodnom dizajne (tam bolo 24 px):
   - Vygeneruj **pred-rozmazanú verziu** obrázka ako asset `BackgroundBlurred` (ImageMagick, napr.
     `magick assets/background.jpg -resize 50% -blur 0x40 assets/background_blurred.jpg`, alebo malý skript
-    s Core Image `CIGaussianBlur`). Vďaka tomu vyzerá pozadie rovnako na iOS aj Androide a nestojí to výkon.
+    s Core Image `CIGaussianBlur`). Blur sa tak nepočíta za behu a nestojí to výkon.
   - Navrch daj tmavý navy overlay `rgba(15,19,30,0.80)`. Ak treba ešte viac rozmazať, na iOS pridaj
     `.blur(radius: 20)` + `.scaleEffect(1.15)`, aby neboli vidieť rozmazané okraje.
   - `AppBackground` je jeden komponent použitý v `RootView` pod všetkými obrazovkami (`.ignoresSafeArea()`).
 - Pôvodný (ostrý) obrázok nechaj v `/assets` ako zdroj, do appky ide iba rozmazaná verzia.
 
 ### 7.4 Komponenty a pravidlá
-- Karty: glass panel (`card` fill + `.ultraThinMaterial` iba ak to funguje na Androide), 1 px border
+- Karty: glass panel (`card` fill + `.ultraThinMaterial`), 1 px border
   `borderCard`, rohy 16 (veľké) / 12 (malé). **Žiadne rozmazané gradientové tiene**, iba čisté plochy a ostré bordery.
 - Security badge: HIGH = red/amber, MED = orange, LOW = teal. Status: ROBBED = gold check, READY = cyan.
 - Payout vždy v gold/amber, formát `$250k – $450k` v zozname a `$250,000 – $450,000` na detaile.
@@ -228,25 +223,25 @@ struct Catalog: Codable { let version: Int; let updatedAt: String; let vaults: [
 - `CatalogService`: dekódovanie `vaults.json`, fallback na cache pri chybe (mock URLSession/protokol).
 - `PersistenceService`: zápis + čítanie (temp directory).
 - `MapViewModel`: projekcia súradníc, filtrovanie pinov podľa search/pills.
-- Testy musia ísť spustiť v Xcode (⌘U) a cez `swift test`/`skip test`, ak to setup umožňuje.
+- Testy musia ísť spustiť v Xcode (⌘U) a cez `xcodebuild test`.
 
 ## 10. Git a spolupráca
 - Vetvy `feature/<issue-č>-<krátky-popis>`, merge cez PR do `main`, PR odkazuje issue (`Closes #N`).
 - Malé commity s jasnou správou v angličtine (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
 - Commituje vždy ten člen, ktorému issue patrí (`ROADMAP.md`). Dodržuj to, história je súčasť hodnotenia.
-- Žiadne tajomstvá v repe. `.gitignore` pre Xcode, SwiftPM, Gradle/Android a `.DS_Store`.
+- Žiadne tajomstvá v repe. `.gitignore` pre Xcode, SwiftPM a `.DS_Store`.
 
 ## 11. Výstupy na odovzdanie
 - Git repo s históriou, **README.md** (SK): popis, screenshoty, technológie, architektúra, požiadavky
-  (Xcode, min. iOS, Android Studio, Skip), spustenie v Xcode, build Android + APK, spustenie testov,
+  (Xcode, min. iOS), spustenie v Xcode, spustenie testov,
   rozdelenie práce, disclaimer.
-- **Release APK** (GitHub Release + príloha na Moodle).
+- **Release build** (GitHub Release `v1.0.0`).
 - **DEMO.md**: scenár 4 min ukážky + pravdepodobné otázky s odpoveďami (architektúra, katalóg vs. UserState,
-  offline režim, REST, GPS a oprávnenia, notifikácie, testy, ako Skip robí z SwiftUI Android).
+  offline režim, REST, GPS a oprávnenia, notifikácie, testy).
 
 ## 12. Ako pracovať (pre Claude Code)
 1. Na začiatku si prečítaj `ROADMAP.md`. Ak issues na GitHube ešte neexistujú, vytvor ich podľa návodu v ňom.
-2. Pracuj vždy na **jednom issue**: vetva → implementácia → build iOS → build Android → testy → PR.
+2. Pracuj vždy na **jednom issue**: vetva → implementácia → build → testy → PR.
 3. Pred implementáciou väčšieho issue stručne napíš plán a počkaj na potvrdenie.
-4. Ak niečo zo špecifikácie nejde na Androide cez Skip, navrhni najjednoduchšiu alternatívu.
+4. Ak sa niečo zo špecifikácie nedá spraviť, navrhni najjednoduchšiu alternatívu.
    Nechať to nefunkčné nie je riešenie.
