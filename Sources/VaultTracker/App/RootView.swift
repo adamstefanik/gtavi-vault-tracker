@@ -18,7 +18,7 @@ struct RootView: View {
                 .navigationTitle("Vaults")
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationDestination(for: String.self) { id in
-                    Text(repository.vault(id: id)?.name ?? "Unknown vault")
+                    VaultDetailView(vaultId: id, repository: repository)
                 }
         }
         .environment(repository)
