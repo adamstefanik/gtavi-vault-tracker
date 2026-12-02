@@ -77,4 +77,38 @@ final class VaultListViewModelTests: XCTestCase {
         model.toggleRobbed(try XCTUnwrap(model.visibleVaults.first { !model.isRobbed($0) }))
         XCTAssertEqual(model.trophyUnlockCount, 1)
     }
+
+
+    func testFiltersShowMatchingVaults() throws {
+        let model = try makeModel(robbed: 3)
+        model.filter = .robbed
+        XCTAssertEqual(model.visibleVaults.count, 3)
+        XCTAssertTrue(model.visibleVaults.allSatisfy(model.isRobbed))
+        model.filter = .available
+        XCTAssertEqual(model.visibleVaults.count, 5)
+        XCTAssertFalse(model.visibleVaults.contains(where: model.isRobbed))
+        model.filter = .highSec
+        XCTAssertTrue(model.visibleVaults.allSatisfy { $0.securityTier == .high })
+    }
+
+    func testEmptyCatalogHasNoProgress() {
+        let repository = VaultRepository(persistence: MockPersistence(), bundledCatalog: { makeCatalog([]) })
+        repository.load()
+        let model = VaultListViewModel(repository: repository)
+        XCTAssertEqual(model.phase, .empty)
+        XCTAssertEqual(model.clearedLabel, "0 / 0 CLEARED")
+        XCTAssertEqual(model.completionProgress, 0)
+    }
+
+    func testRobbedVaultRemovedFromCatalogDoesNotCount() {
+        let persistence = MockPersistence()
+        persistence.state.robbedIds = ["a", "gone"]
+        let repository = VaultRepository(persistence: persistence, bundledCatalog: { makeCatalog(["a", "b"]) })
+        repository.load()
+        let model = VaultListViewModel(repository: repository)
+        XCTAssertEqual(model.clearedLabel, "1 / 2 CLEARED")
+        XCTAssertEqual(model.trophyLabel, "1/5")
+        // (100k + 200k) / 2 * 0.85
+        XCTAssertEqual(model.cleanCashLabel, "$127,500")
+    }
 }

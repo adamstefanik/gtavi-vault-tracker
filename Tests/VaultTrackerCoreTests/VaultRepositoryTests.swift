@@ -115,4 +115,25 @@ final class VaultRepositoryTests: XCTestCase {
         repository.load()
         guard case .error = repository.phase else { return XCTFail("expected error, got \(repository.phase)") }
     }
+
+
+    func testSecondBookmarkToggleRemovesIt() {
+        let persistence = MockPersistence()
+        let repository = makeRepository(persistence)
+        repository.toggleBookmark("a")
+        repository.toggleBookmark("a")
+        XCTAssertFalse(repository.isBookmarked("a"))
+        XCTAssertTrue(persistence.state.bookmarkedIds.isEmpty)
+    }
+
+    func testSaveErrorIsClearedByNextSuccessfulSave() {
+        let persistence = MockPersistence()
+        persistence.failsOnSave = true
+        let repository = makeRepository(persistence)
+        repository.toggleRobbed("a")
+        persistence.failsOnSave = false
+        repository.toggleRobbed("b")
+        XCTAssertNil(repository.saveError)
+        XCTAssertEqual(persistence.state.robbedIds, ["a", "b"])
+    }
 }
