@@ -13,6 +13,7 @@ INFOPLIST_FILE = Info.plist
 GENERATE_INFOPLIST_FILE = YES
 INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES
 INFOPLIST_KEY_UILaunchScreen_Generation = YES
+INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = Shows your live coordinates in the GPS uplink badge. Vaults are fictional and your position is never shown on the map.
 INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
 
 SDKROOT = iphoneos
