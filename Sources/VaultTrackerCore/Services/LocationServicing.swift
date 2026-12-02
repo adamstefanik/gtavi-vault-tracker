@@ -11,6 +11,7 @@ public struct DeviceLocation: Equatable, Sendable {
     }
 }
 
+@MainActor
 public protocol LocationServicing {
     /// Asks for When-In-Use access if needed. Returns false when denied.
     func requestAuthorization() async -> Bool
