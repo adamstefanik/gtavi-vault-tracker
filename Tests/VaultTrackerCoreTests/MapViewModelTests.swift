@@ -259,4 +259,26 @@ final class MapViewModelTests: XCTestCase {
         XCTAssertEqual(screen.x, 200, accuracy: 1e-6)
         XCTAssertEqual(screen.y, 200, accuracy: 1e-6)
     }
+
+    func testFocusSelectionZoomsInAndLeavesRoomForTheDrawer() throws {
+        let model = try makeModel()
+        model.select("vl-001")
+        model.focusSelection(side: 400, verticalShift: 100)
+        XCTAssertGreaterThanOrEqual(model.camera.zoom, 2.5)
+        let pin = try XCTUnwrap(model.selectedPin)
+        let screen = model.camera.screenPoint(for: pin.point, side: 400, canvasWidth: 400, canvasHeight: 800)
+        XCTAssertEqual(screen.x, 200, accuracy: 1e-6)
+        XCTAssertEqual(screen.y, 300, accuracy: 1e-6)
+    }
+
+    func testFocusSelectionKeepsHigherZoomAndIgnoresNoSelection() throws {
+        let model = try makeModel()
+        let before = model.camera
+        model.focusSelection(side: 400)
+        XCTAssertEqual(model.camera, before)
+        model.zoom(by: 6, side: 400)
+        model.select("vl-001")
+        model.focusSelection(side: 400)
+        XCTAssertEqual(model.camera.zoom, 6)
+    }
 }

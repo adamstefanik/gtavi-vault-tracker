@@ -154,6 +154,15 @@ public final class MapViewModel {
     public func zoom(by factor: Double, side: Double) { camera = camera.zoomed(by: factor, side: side) }
     public func pan(dx: Double, dy: Double, side: Double) { camera = camera.panned(dx: dx, dy: dy, side: side) }
 
+    /// Brings the selected pin into view: zooms in to at least `minZoom` and moves the pin up by `verticalShift`
+    /// points, so a bottom drawer does not cover it.
+    public func focusSelection(side: Double, minZoom: Double = 2.5, verticalShift: Double = 0) {
+        guard let pin = selectedPin else { return }
+        var focused = camera.centered(on: pin.point, side: side, zoom: max(camera.zoom, minZoom))
+        focused.offsetY -= verticalShift
+        camera = focused.clamped(side: side)
+    }
+
     /// Centers on the active target: the waypoint, else the selected vault, else the whole map.
     public func recenter(side: Double) {
         if let waypoint = repository.waypoint {
