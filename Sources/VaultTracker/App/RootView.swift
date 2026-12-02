@@ -1,25 +1,29 @@
 import SwiftUI
 import VaultTrackerCore
 
-/// Minimal shell. The tab bar and top bar replace it in issue #5.
+/// App shell: custom top bar, three tabs with their own navigation stacks and a custom tab bar.
 struct RootView: View {
     @State private var repository: VaultRepository
     @State private var listModel: VaultListViewModel
+    @State private var shell: AppShellViewModel
 
     init() {
         let repository = VaultRepository(persistence: PersistenceService(), catalogService: CatalogService())
+        let listModel = VaultListViewModel(repository: repository)
         _repository = State(initialValue: repository)
-        _listModel = State(initialValue: VaultListViewModel(repository: repository))
+        _listModel = State(initialValue: listModel)
+        _shell = State(initialValue: AppShellViewModel(listModel: listModel))
     }
 
     var body: some View {
-        NavigationStack {
-            VaultListView(model: listModel)
-                .navigationTitle("Vaults")
-                .navigationBarTitleDisplayMode(.inline)
-                .navigationDestination(for: String.self) { id in
-                    VaultDetailView(vaultId: id, repository: repository)
-                }
+        TabView(selection: Binding(get: { shell.selectedTab }, set: { shell.select($0) })) {
+            tab(.vaults) { VaultListView(model: listModel).navigationTitle("All Vaults") }
+            tab(.map) { PlaceholderScreen(title: "MAP", systemImage: AppTab.map.systemImage) }
+            tab(.settings) { PlaceholderScreen(title: "SETTINGS", systemImage: AppTab.settings.systemImage) }
+        }
+        .toolbar(.hidden, for: .tabBar)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            AppTabBar(selection: shell.selectedTab) { shell.select($0) }
         }
         .environment(repository)
         .preferredColorScheme(.dark)
@@ -27,5 +31,22 @@ struct RootView: View {
             repository.load()
             await repository.sync()
         }
+    }
+
+    /// One tab: its own navigation stack with the top bar on the root screen. Pushed screens
+    /// (vault detail) show the regular navigation bar instead.
+    private func tab(_ tab: AppTab, @ViewBuilder content: () -> some View) -> some View {
+        NavigationStack {
+            content()
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    TopBar(shell: shell, searchText: Bindable(listModel).searchText) { EmptyView() }
+                }
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(for: String.self) { id in
+                    VaultDetailView(vaultId: id, repository: repository)
+                        .toolbarBackground(.hidden, for: .navigationBar)
+                }
+        }
+        .tag(tab)
     }
 }
