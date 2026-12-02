@@ -2,119 +2,123 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-# CLAUDE.md – Vault Tracker VI (AP5PM záverečný projekt)
+# CLAUDE.md – Vault Tracker VI (AP5PM final project)
 
-Tento súbor je hlavné zadanie pre Claude Code. Čítaj ho celý pred každou väčšou úlohou.
-Plán práce a issues sú v `ROADMAP.md`. Katalóg trezorov (dáta) je v `api/vaults.json`.
+This is the main assignment for Claude Code. Read all of it before any larger task.
+The work plan and issues are in `ROADMAP.md`. The vault catalog (data) is in `api/vaults.json`.
+
+**Language: everything in this repository is written in English** (code, comments, commits, PRs, UI,
+documentation). No Slovak or Czech.
 
 ---
 
-## 0. Kontext predmetu (záväzné)
+## 0. Course context (binding)
 
-- Predmet: Programovanie mobilných aplikácií (AP5PM), práca vo dvojici, **cieľová známka A**.
-- **Termín odovzdania: nedeľa 6. 12. 2026.** Dnes je pondelok 30. 11. 2026 → 6 dní.
-- Odovzdáva sa Git repozitár s priebežnou históriou commitov **oboch** členov.
-- Obhajoba: 4 min ukážka + 2 min otázky. Obaja členovia musia rozumieť celému riešeniu.
-- Požiadavky na A (všetky musia byť splnené):
-  - E: funkčná aplikácia, vlastná ikona, viac obrazoviek s navigáciou, používateľský vstup, Git.
-  - D: perzistentné ukladanie dát.
-  - C/B: viac pokročilých funkcií → v tejto appke **REST API (sync katalógu), GPS, lokálne notifikácie, Share**.
-  - A: čistá architektúra (MVVM), prepracované UX, robustnosť, **offline režim**, **automatizované testy**.
-- Pravidlo: **stabilita > rozsah**. Radšej menej funkcií, ktoré fungujú bezchybne.
+- Course: Mobile Application Programming (AP5PM), work in pairs, **target grade A**.
+- **Deadline: Sunday 6 December 2026.** Work started Monday 30 November 2026 (6 days).
+- The deliverable is a Git repository with a continuous commit history from **both** members.
+- Defense: 4 min demo + 2 min questions. Both members must understand the whole solution.
+- Requirements for an A (all must be met):
+  - E: working application, custom icon, multiple screens with navigation, user input, Git.
+  - D: persistent data storage.
+  - C/B: several advanced features → in this app **REST API (catalog sync), GPS, local notifications, Share**.
+  - A: clean architecture (MVVM), polished UX, robustness, **offline mode**, **automated tests**.
+- Rule: **stability > scope**. Fewer features that work flawlessly are better.
 
-## Príkazy a aktuálna štruktúra repa (stav kódu)
+## Commands and current repo structure (state of the code)
 
-Špecifikácia nižšie je cieľový stav; skutočné rozloženie repa je iné, než strom v §3.
+The specification below is the target; the actual repo layout differs from the tree in §3.
 
-- **Dva SwiftPM moduly** (`Package.swift`, swift-tools 6.1, iOS 17): `VaultTrackerCore` (modely, dáta, služby,
-  ViewModely, protokoly ako `LocationServicing`/`NotificationServicing`; bez závislosti na SwiftUI views) a
-  `VaultTracker` (SwiftUI obrazovky, dizajn systém, `RootView`; závisí na Core). Nový kód z §3 sa zaraďuje
-  podľa tohto delenia: `Models/`, `Data/`, `Services/`, ViewModely → `Sources/VaultTrackerCore/`;
+- **Two SwiftPM modules** (`Package.swift`, swift-tools 6.1, iOS 17): `VaultTrackerCore` (models, data, services,
+  ViewModels, protocols such as `LocationServicing`/`NotificationServicing`; no dependency on SwiftUI views) and
+  `VaultTracker` (SwiftUI screens, design system, `RootView`; depends on Core). New code from §3 follows this
+  split: `Models/`, `Data/`, `Services/`, ViewModels → `Sources/VaultTrackerCore/`;
   `App/`, `DesignSystem/`, `Features/*View` → `Sources/VaultTracker/`.
-- `Darwin/` je tenký Xcode app shell (`Main.swift` len zobrazí `VaultTrackerRootView`), ikona, Info.plist,
-  entitlements. Otváraj **`Project.xcworkspace`**, schéma **VaultTracker App**. Oprávnenia (`Info.plist`) sa menia tu.
-- Lokalizované reťazce sú v `Resources/Localizable.xcstrings` každého modulu (moduly majú `.process("Resources")`).
-- Testy: `Tests/VaultTrackerCoreTests` (dáta/služby/ViewModely) a `Tests/VaultTrackerTests` (UI modul).
+- `Darwin/` is a thin Xcode app shell (`Main.swift` only shows `VaultTrackerRootView`), icon, Info.plist,
+  entitlements. Open **`Project.xcworkspace`**, scheme **VaultTracker App**. Permissions (`Info.plist`) change here.
+- Localized strings are in `Resources/Localizable.xcstrings` of each module (modules use `.process("Resources")`).
+- Tests: `Tests/VaultTrackerCoreTests` (data/services/ViewModels) and `Tests/VaultTrackerTests` (UI module).
 
 ```sh
-# build + všetky testy (simulátor v tomto stroji: iPhone 17 Pro; zoznam: xcrun simctl list devices available)
+# build + all tests (list simulators: xcrun simctl list devices available; if the name is not found
+# for the latest runtime, use -destination "id=<UDID>")
 xcodebuild test -workspace Project.xcworkspace -scheme "VaultTracker App" \
   -destination "platform=iOS Simulator,name=iPhone 17 Pro"
 
-# jeden test / jedna trieda
+# one test / one class
 xcodebuild test -workspace Project.xcworkspace -scheme "VaultTracker App" \
   -destination "platform=iOS Simulator,name=iPhone 17 Pro" \
   -only-testing:VaultTrackerCoreTests/<TestClass>/<testMethod>
 ```
 
-Repo nemá lint ani CI. `api/vaults.json` je zároveň bundled kópia aj REST zdroj (raw GitHub URL z §5),
-takže zmena `version` v ňom po pushi na `main` mení katalóg v nainštalovaných appkách.
+The repo has no lint. CI (`.github/workflows/ci.yml`) builds and tests on pushes to `main` and on PRs.
+`api/vaults.json` is both the bundled copy and the REST source (raw GitHub URL from §5), so changing its
+`version` and pushing to `main` changes the catalog in installed apps.
 
-## 1. Technológia
+## 1. Technology
 
-- **Swift + SwiftUI**, vývoj a úpravy výhradne v **Xcode**. Cieľ: **iPhone, iOS 17+**.
-- Ikony: SF Symbols, prípadne vlastné z Assets.
-- Fonty: Space Grotesk (texty) + JetBrains Mono (taktické dáta), obe OFL.
-  Fallback: systémový font a `.monospaced` dizajn.
-- Žiadne zbytočné závislosti. Každú pridanú knižnicu zdôvodni v PR.
-- Po každom väčšom kroku over build a základný prechod appkou v simulátore.
+- **Swift + SwiftUI**, developed and edited exclusively in **Xcode**. Target: **iPhone, iOS 17+**.
+- Icons: SF Symbols, or custom ones from Assets.
+- Fonts: Space Grotesk (text) + JetBrains Mono (tactical data), both OFL.
+  Fallback: system font and `.monospaced` design.
+- No unnecessary dependencies. Justify every added library in the PR.
+- After every larger step verify the build and do a basic walkthrough in the simulator.
 
-## 2. O aplikácii
+## 2. About the app
 
-**Vault Tracker VI** je neoficiálna fan companion appka ku GTA VI (Leonida / Vice City) na sledovanie
-a plánovanie bankových lúpeží. Vyzerá ako taktický heist organizér v 80s neon synthwave štýle:
-tmavé glassmorphism karty, ružovo-cyanové akcenty a nočná mapa.
-V Settings a v README musí byť disclaimer: *„Unofficial fan project. Not affiliated with Rockstar Games.“*
+**Vault Tracker VI** is an unofficial fan companion app for GTA VI (Leonida / Vice City) for tracking and
+planning bank heists. It looks like a tactical heist organizer in an 80s neon synthwave style:
+dark glassmorphism cards, pink and cyan accents and a night map.
+Settings and README must contain the disclaimer: *"Unofficial fan project. Not affiliated with Rockstar Games."*
 
-Texty v UI sú **po anglicky** (podľa dizajnu). Kód, komentáre a commity sú po anglicky,
-dokumentácia (README, DEMO) po slovensky.
+UI texts, code, comments, commits and documentation are **in English**.
 
-## 3. Architektúra
+## 3. Architecture
 
-MVVM s oddelenými vrstvami. Odporúčaná štruktúra:
+MVVM with separated layers. Recommended structure:
 
 ```
 VaultTracker/
   App/            VaultTrackerApp, RootView (TabView), AppEnvironment (DI)
-  DesignSystem/   Theme (farby, fonty), GlassCard, Badge, Pill, PrimaryButton, ProgressRing, AppBackground
+  DesignSystem/   Theme (colors, fonts), GlassCard, Badge, Pill, PrimaryButton, ProgressRing, AppBackground
   Models/         Vault, HeistStep, SecurityTier, VaultStatus, POI, UserVaultState
   Data/
-    VaultRepository        – spojí katalóg (bundled/remote) + používateľský stav
-    CatalogService         – REST fetch api/vaults.json, cache na disk
-    PersistenceService     – Codable JSON v Application Support (UserState, cache, settings)
+    VaultRepository        – joins the catalog (bundled/remote) + user state
+    CatalogService         – REST fetch of api/vaults.json, disk cache
+    PersistenceService     – Codable JSON in Application Support (UserState, cache, settings)
   Services/       LocationService (GPS), NotificationService, HapticsService
   Features/
     Vaults/       VaultListView + VaultListViewModel
     VaultDetail/  VaultDetailView + VaultDetailViewModel
     Map/          MapScreen + MapViewModel + IntelDrawer
     Settings/     SettingsView + SettingsViewModel
-Tests/            unit testy ViewModelov a Data vrstvy
-assets/           zdrojové obrázky (pozadie, mapa, ikona)
-api/vaults.json   katalóg trezorov (bundled kópia + REST zdroj)
+Tests/            unit tests of ViewModels and the Data layer
+assets/           source images (background, map, icon)
+api/vaults.json   vault catalog (bundled copy + REST source)
 ```
 
-Pravidlá:
-- View neobsahuje logiku. Všetky výpočty (progress, filtre, sumy) sú vo ViewModeloch, aby išli testovať.
-- Služby sú za protokolmi (`CatalogServicing`, `PersistenceServicing`, `LocationServicing`…),
-  aby sa v testoch dali nahradiť mockmi.
-- Jeden zdroj pravdy: `VaultRepository` (Observable), injektovaný cez environment.
-- Žiadne force unwrapy bez dôvodu. Všetky chyby sa premietnu do UI stavu (`loading / loaded / empty / error`).
+Rules:
+- Views contain no logic. All calculations (progress, filters, sums) live in ViewModels so they can be tested.
+- Services are behind protocols (`CatalogServicing`, `PersistenceServicing`, `LocationServicing`…),
+  so tests can replace them with mocks.
+- Single source of truth: `VaultRepository` (Observable), injected through the environment.
+- No force unwraps without a reason. All errors surface in the UI state (`loading / loaded / empty / error`).
 
-## 4. Dáta
+## 4. Data
 
-### 4.1 Katalóg vs. používateľský stav (dôležité pre obhajobu)
-- **Katalóg** (`api/vaults.json`) = definície trezorov a POI. Read-only, prichádza z REST API.
-- **UserState** = čo urobil používateľ: `robbedIds`, `bookmarkedIds`, `intelNotes[id]`, `robbedAt[id]`.
-  Ukladá sa lokálne a **nikdy sa neprepisuje syncom**. Spája sa s katalógom podľa `id`.
-- Čerstvá inštalácia = 0/8 vykradnutých (žiadne hardcodované hodnoty z mockupu).
+### 4.1 Catalog vs. user state (important for the defense)
+- **Catalog** (`api/vaults.json`) = vault and POI definitions. Read-only, comes from the REST API.
+- **UserState** = what the user did: `robbedIds`, `bookmarkedIds`, `intelNotes[id]`, `robbedAt[id]`.
+  Stored locally and **never overwritten by sync**. Joined with the catalog by `id`.
+- Fresh install = 0/8 robbed (no hardcoded values from the mockup).
 
 ### 4.2 Model (Swift)
 ```swift
 enum SecurityTier: String, Codable { case low = "LOW SEC", med = "MED SEC", high = "HIGH SEC" }
-// tier číslo: low=1, med=2, high=3 → "TIER 3", "Tier 3 (High)"
+// tier number: low=1, med=2, high=3 → "TIER 3", "Tier 3 (High)"
 
 enum BaseStatus: String, Codable { case readyForBreach = "READY FOR BREACH", primeTarget = "PRIME TARGET", locked = "LOCKED" }
-// Zobrazený status: ak je vault vykradnutý → "ROBBED", inak baseStatus.
+// Displayed status: if the vault is robbed → "ROBBED", otherwise baseStatus.
 
 enum Priority: String, Codable { case alpha = "ALPHA", bravo = "BRAVO", charlie = "CHARLIE" }
 
@@ -131,41 +135,41 @@ struct POI: Codable, Identifiable { let id, name: String; let type: POIType /* s
 struct Catalog: Codable { let version: Int; let updatedAt: String; let vaults: [Vault]; let pois: [POI] }
 ```
 
-### 4.3 Odvodené hodnoty (počítať, nehardcodovať)
-- `cleared = robbedIds.count`, `total = vaults.count` → „3 / 8 CLEARED“.
-- **Master Safecracker trophy:** cieľ 5 vaultov → `min(cleared, 5) / 5`, „N more targets to unlock trophy“,
-  „REWARD: +2,500 XP“. Po splnení stav **UNLOCKED** (s haptikou a jemnou animáciou).
+### 4.3 Derived values (compute, never hardcode)
+- `cleared = robbedIds.count`, `total = vaults.count` → "3 / 8 CLEARED".
+- **Master Safecracker trophy:** goal 5 vaults → `min(cleared, 5) / 5`, "N more targets to unlock trophy",
+  "REWARD: +2,500 XP". Once met, state **UNLOCKED** (with haptics and a subtle animation).
 - Progress: Trophy lock = `cleared/5`, 100 % completion = `cleared/total`.
-- **Total clean cash taken** = súčet `(payoutMin + payoutMax) / 2 * 0.85` cez vykradnuté vaulty (85 % = fence return).
-- Filtre: ALL / AVAILABLE (nevykradnuté) / ROBBED / HIGH SEC, s počtami v zátvorke.
-- Caption na detaile: „Marking will update completion stats to X/8.“ (X sa počíta).
+- **Total clean cash taken** = sum of `(payoutMin + payoutMax) / 2 * 0.85` over robbed vaults (85 % = fence return).
+- Filters: ALL / AVAILABLE (not robbed) / ROBBED / HIGH SEC, with counts in parentheses.
+- Caption on the detail: "Marking will update completion stats to X/8." (X is computed).
 
-## 5. REST API + offline režim
+## 5. REST API + offline mode
 
 - Endpoint: `GET https://raw.githubusercontent.com/adamstefanik/gtavi-vault-tracker/main/api/vaults.json`
-  (súbor `api/vaults.json` v tomto repe = náš „backend“; jeho zmena + push = aktualizácia katalógu v appke).
-- Pri štarte: 1) okamžite načítaj cache z disku (ak nie je, tak bundled kópiu), 2) na pozadí fetch,
-  3) ak má odpoveď vyššie `version`, ulož ju do cache a aktualizuj UI.
-- Timeout 10 s, ošetrené chyby (bez siete, zlý JSON, HTTP ≠ 200). Appka **musí fungovať plne offline**.
-- UI: nenápadný banner „OFFLINE // CACHED INTEL“ pri chýbajúcej sieti, v Settings je „Sync intel now“
-  + čas posledného syncu + verzia katalógu. Pull-to-refresh na zozname vaultov.
+  (the `api/vaults.json` file in this repo = our "backend"; changing and pushing it updates the catalog in the app).
+- On launch: 1) load the disk cache immediately (or the bundled copy if there is none), 2) fetch in the background,
+  3) if the response has a higher `version`, cache it and update the UI.
+- Timeout 10 s, errors handled (no network, bad JSON, HTTP ≠ 200). The app **must work fully offline**.
+- UI: an unobtrusive "OFFLINE // CACHED INTEL" banner without a network; Settings has "Sync intel now"
+  + last sync time + catalog version. Pull-to-refresh on the vault list.
 
-## 6. Natívne funkcie
+## 6. Native features
 
-- **GPS** (`LocationService`): When-In-Use oprávnenie. V top bare je badge „LIVE 50.08°N 14.42°E“
-  so skutočnými súradnicami zariadenia. Pri zamietnutí sa zobrazí „GPS OFFLINE“ a appka nespadne.
-  Vaulty sú fiktívne, takže na mape sa poloha používateľa nekreslí do herného sveta.
-  Recenter tlačidlo vycentruje mapu na aktívny cieľ.
-- **Lokálne notifikácie** (`NotificationService`): na detaile vaultu s heist plánom sa dá nastaviť
-  „Remind me before the cash truck window“ (napr. 14:00 → pripomienka 13:45). V Settings je toggle.
-- **Share**: `ShareLink` s textovým briefingom vaultu (názov, payout, entry, getaway).
-- **Haptika** pri označení vaultu ako vykradnutého a pri odomknutí trofeje.
-- Oprávnenia: iOS `Info.plist` (`NSLocationWhenInUseUsageDescription`, notifikácie žiadané za behu).
+- **GPS** (`LocationService`): When-In-Use permission. The top bar shows a "LIVE 50.08°N 14.42°E" badge
+  with the real device coordinates. If denied, it shows "GPS OFFLINE" and the app does not crash.
+  Vaults are fictional, so the user's position is not drawn into the game world on the map.
+  The recenter button centers the map on the active target.
+- **Local notifications** (`NotificationService`): on the detail of a vault with a heist plan the user can set
+  "Remind me before the cash truck window" (e.g. 14:00 → reminder at 13:45). Settings has a toggle.
+- **Share**: `ShareLink` with a text briefing of the vault (name, payout, entry, getaway).
+- **Haptics** when marking a vault as robbed and when the trophy unlocks.
+- Permissions: iOS `Info.plist` (`NSLocationWhenInUseUsageDescription`, notifications requested at runtime).
 
-## 7. Dizajn systém
+## 7. Design system
 
-### 7.1 Farby (`Theme`)
-| Token | Hodnota |
+### 7.1 Colors (`Theme`)
+| Token | Value |
 |---|---|
 | overlay | `rgba(15,19,30,0.80)` |
 | surface / surfaceDim | `#0f131e` / `#0a0e19` |
@@ -178,107 +182,105 @@ struct Catalog: Codable { let version: Int; let updatedAt: String; let vaults: [
 | textPrimary / Secondary / Muted / Gold | `#f8fafc` / `#94a3b8` / `#64748b` / `#fbbf24` |
 | map: ocean / land / highway | `#090D16` / `#182232` / `#E2B170` |
 
-### 7.2 Typografia
-- Nadpisy: Space Grotesk, UPPERCASE, širšie rozostupy (`.tracking(1.5–3)`).
-- Taktické dáta (ID, súradnice, sumy, intel): JetBrains Mono.
+### 7.2 Typography
+- Headings: Space Grotesk, UPPERCASE, wider spacing (`.tracking(1.5–3)`).
+- Tactical data (IDs, coordinates, amounts, intel): JetBrains Mono.
 
-### 7.3 Pozadie aplikácie (požiadavka tímu)
-- Zdroj: obrázok z priečinka **`/assets`** v roote repa (napr. `assets/background.jpg`, použi ten, ktorý tam je).
-- Musí byť **výrazne rozmazanejšie** ako v pôvodnom dizajne (tam bolo 24 px):
-  - Vygeneruj **pred-rozmazanú verziu** obrázka ako asset `BackgroundBlurred` (ImageMagick, napr.
-    `magick assets/background.jpg -resize 50% -blur 0x40 assets/background_blurred.jpg`, alebo malý skript
-    s Core Image `CIGaussianBlur`). Blur sa tak nepočíta za behu a nestojí to výkon.
-  - Navrch daj tmavý navy overlay `rgba(15,19,30,0.80)`. Ak treba ešte viac rozmazať, na iOS pridaj
-    `.blur(radius: 20)` + `.scaleEffect(1.15)`, aby neboli vidieť rozmazané okraje.
-  - `AppBackground` je jeden komponent použitý v `RootView` pod všetkými obrazovkami (`.ignoresSafeArea()`).
-- Pôvodný (ostrý) obrázok nechaj v `/assets` ako zdroj, do appky ide iba rozmazaná verzia.
+### 7.3 App background (team requirement)
+- Source: the image in the **`/assets`** folder in the repo root (e.g. `assets/background.jpg`, use what is there).
+- It must be **considerably more blurred** than in the original design (which used 24 px):
+  - Generate a **pre-blurred version** of the image as the `BackgroundBlurred` asset (ImageMagick, e.g.
+    `magick assets/background.jpg -resize 50% -blur 0x40 assets/background_blurred.jpg`, or a small Core Image
+    `CIGaussianBlur` script). The blur is then not computed at runtime and costs no performance.
+  - Put a dark navy overlay `rgba(15,19,30,0.80)` on top. If more blur is needed, add on iOS
+    `.blur(radius: 20)` + `.scaleEffect(1.15)` so blurred edges are not visible.
+  - `AppBackground` is a single component used in `RootView` under all screens (`.ignoresSafeArea()`).
+- Keep the original (sharp) image in `/assets` as the source; only the blurred version goes into the app.
 
-### 7.4 Komponenty a pravidlá
-- Karty: glass panel (`card` fill + `.ultraThinMaterial`), 1 px border
-  `borderCard`, rohy 16 (veľké) / 12 (malé). **Žiadne rozmazané gradientové tiene**, iba čisté plochy a ostré bordery.
+### 7.4 Components and rules
+- Cards: glass panel (`card` fill + `.ultraThinMaterial`), 1 px `borderCard` border, corners 16 (large) /
+  12 (small). **No blurred gradient shadows**, only clean surfaces and sharp borders.
 - Security badge: HIGH = red/amber, MED = orange, LOW = teal. Status: ROBBED = gold check, READY = cyan.
-- Payout vždy v gold/amber, formát `$250k – $450k` v zozname a `$250,000 – $450,000` na detaile.
-- Aktívny tab: ikona + text `#ff2e88` + tenká žiariaca linka.
+- Payout always in gold/amber, format `$250k – $450k` in the list and `$250,000 – $450,000` on the detail.
+- Active tab: icon + text `#ff2e88` + thin glowing line.
 - Dark mode only (`.preferredColorScheme(.dark)`).
-- Dynamic Type a VoiceOver labely aspoň na hlavných prvkoch (checkbox, CTA, taby).
+- Dynamic Type and VoiceOver labels at least on the main elements (checkbox, CTA, tabs).
 
-## 8. Obrazovky
+## 8. Screens
 
 ### 8.1 Shell
-- **Top bar:** ružový štít + „VAULT TRACKER VI“, podnadpis „GTA VI // LEONIDA STATE“. Vpravo search (otvorí
-  vyhľadávanie vaultov) a avatar. Pod ním GPS uplink badge (sekcia 6).
-- **TabView (3 taby):** Vaults (`shield`), Map (`mappin`), Settings (`gearshape`).
-- Navigácia na detail cez `NavigationStack` (zo zoznamu aj z mapy).
+- **Top bar:** pink shield + "VAULT TRACKER VI", subtitle "GTA VI // LEONIDA STATE". On the right search (opens
+  vault search) and avatar. Below it the GPS uplink badge (section 6).
+- **TabView (3 tabs):** Vaults (`shield`), Map (`mappin`), Settings (`gearshape`).
+- Navigation to the detail via `NavigationStack` (from the list and from the map).
 
-### 8.2 Vaults (zoznam)
-1. Dossier header: total clean cash taken, kruhový progress „N / 8 CLEARED“, dva progress bary
+### 8.2 Vaults (list)
+1. Dossier header: total clean cash taken, circular progress "N / 8 CLEARED", two progress bars
    (Trophy Lock N/5, 100 % Completion).
-2. Master Safecracker trophy karta (TIER 2 badge, cieľ, progress bar, „N more targets…“, reward).
-3. Filter pills s počtami.
-4. Karty vaultov: badge security + status, názov, lokalita, payout, **checkbox toggle** (okamžitá zmena
-   progressu + haptika), tap otvorí detail. Bookmarknuté vaulty majú malú ikonku.
-5. Prázdny stav filtra („No vaults match this filter“) a pull-to-refresh (sync).
+2. Master Safecracker trophy card (TIER 2 badge, goal, progress bar, "N more targets…", reward).
+3. Filter pills with counts.
+4. Vault cards: security + status badges, name, location, payout, **checkbox toggle** (immediate progress
+   change + haptics), tap opens the detail. Bookmarked vaults show a small icon.
+5. Empty filter state ("No vaults match this filter") and pull-to-refresh (sync).
 
 ### 8.3 Map
-- Mapa = obrázok z `/assets` (ak je tam mapa), inak štylizovaná vektorová mapa (Path/Shape) vo farbách
-  z 7.1. Pan + pinch zoom, tlačidlá `+`, `−`, layer toggle (zobraz/skry POI), recenter.
-- Súradnice vaultov sa lineárne premietajú do mapy (bounding box katalógu + padding). Projekcia je
-  čistá funkcia v `MapViewModel` a má unit test.
-- Piny: aktívny cieľ = ružový „beacon“, vykradnutý = zelený check, safe/ATM = malé sivé ikony.
-- Callout nad vybraným pinom: „PACIFIC RESERVE • $250K–$450K • TIER 3“.
-- Search bar s clear tlačidlom + pills: All Vaults (8), Banks (8), Safes (N), Cleared. Search filtruje piny.
-- **Intel drawer (bottom sheet)**: handle, badges (security, tier, `#VL-094`), názov + región,
-  2-stĺpcové specs (payout + loot, SWAT ~Ns + entry), CTA **„PLAN ROUTE & BREACH →“** (otvorí detail)
-  a **„Waypoint“** (nastaví vault ako aktívny cieľ, uloží sa).
+- Map = image from `/assets` (if there is a map), otherwise a stylized vector map (Path/Shape) in the colors
+  from 7.1. Pan + pinch zoom, `+`, `−` buttons, layer toggle (show/hide POIs), recenter.
+- Vault coordinates are projected linearly onto the map (catalog bounding box + padding). The projection is
+  a pure function in `MapViewModel` with a unit test.
+- Pins: active target = pink "beacon", robbed = green check, safe/ATM = small grey icons.
+- Callout above the selected pin: "PACIFIC RESERVE • $250K–$450K • TIER 3".
+- Search bar with a clear button + pills: All Vaults (8), Banks (8), Safes (N), Cleared. Search filters pins.
+- **Intel drawer (bottom sheet)**: handle, badges (security, tier, `#VL-094`), name + region,
+  2-column specs (payout + loot, SWAT ~Ns + entry), CTA **"PLAN ROUTE & BREACH →"** (opens the detail)
+  and **"Waypoint"** (sets the vault as the active target, persisted).
 
-### 8.4 Vault detail („heist terminal“)
-1. Header: späť „All Vaults“, „VAULT DETAILS // SECURE TERMINAL“, `#contractNo`, bookmark, share.
-2. Status pills: „STATUS: TARGET UNROBBED/ROBBED“ + „PRIORITY: ALPHA“. Veľký názov + lokalita.
-3. Payout karta + 3 štatistiky (Security tier, CCTV, guards).
-4. **Heist execution plan:** vertikálna timeline uzlov s tagmi (farba podľa `tagColor`).
-   Ak je plán prázdny, zobraz prázdny stav „NO PLAN SCOPED // INTEL PENDING“.
-5. Getaway strategy karta.
-6. **Crew intel scratchpad:** editovateľný monospace text (predvyplnený `defaultIntelNote`), ukladá sa
-   do UserState (debounce), indikátor „• ENCRYPTED“ / „SAVED“. Toto je hlavný textový vstup.
-7. Hlavné CTA: **„MARK AS ROBBED“** / **„UNMARK“** (pri UNMARK potvrdzovací dialóg) + caption s novým stavom.
-8. Ak je v pláne `window`, zobraz toggle pripomienky (notifikácia).
+### 8.4 Vault detail ("heist terminal")
+1. Header: back "All Vaults", "VAULT DETAILS // SECURE TERMINAL", `#contractNo`, bookmark, share.
+2. Status pills: "STATUS: TARGET UNROBBED/ROBBED" + "PRIORITY: ALPHA". Large name + location.
+3. Payout card + 3 stats (Security tier, CCTV, guards).
+4. **Heist execution plan:** vertical timeline of nodes with tags (color by `tagColor`).
+   If the plan is empty, show the empty state "NO PLAN SCOPED // INTEL PENDING".
+5. Getaway strategy card.
+6. **Crew intel scratchpad:** editable monospace text (prefilled with `defaultIntelNote`), saved to
+   UserState (debounced), indicator "• ENCRYPTED" / "SAVED". This is the main text input.
+7. Main CTA: **"MARK AS ROBBED"** / **"UNMARK"** (UNMARK asks for confirmation) + caption with the new state.
+8. If the plan has a `window`, show the reminder toggle (notification).
 
 ### 8.5 Settings
-- Sync intel now, čas posledného syncu, verzia katalógu, stav siete.
-- Notifikácie on/off, stav GPS oprávnenia (s odkazom do systémových nastavení).
-- **Reset progress** (potvrdzovací dialóg).
-- About: verzia appky, autori, disclaimer.
+- Sync intel now, last sync time, catalog version, network state.
+- Notifications on/off, GPS permission state (with a link to system settings).
+- **Reset progress** (confirmation dialog).
+- About: app version, authors, disclaimer.
 
-## 9. Testy (povinné pre A)
-- `VaultListViewModel`: filtre, počty, progress, trophy (0, 4, 5, 8 vykradnutých), clean cash.
-- `VaultRepository`: merge katalógu a UserState, nový vault v remote verzii, odstránený vault.
-- `CatalogService`: dekódovanie `vaults.json`, fallback na cache pri chybe (mock URLSession/protokol).
-- `PersistenceService`: zápis + čítanie (temp directory).
-- `MapViewModel`: projekcia súradníc, filtrovanie pinov podľa search/pills.
-- Testy musia ísť spustiť v Xcode (⌘U) a cez `xcodebuild test`.
+## 9. Tests (mandatory for an A)
+- `VaultListViewModel`: filters, counts, progress, trophy (0, 4, 5, 8 robbed), clean cash.
+- `VaultRepository`: merge of catalog and UserState, new vault in the remote version, removed vault.
+- `CatalogService`: decoding `vaults.json`, cache fallback on error (mock URLSession/protocol).
+- `PersistenceService`: write + read (temp directory).
+- `MapViewModel`: coordinate projection, pin filtering by search/pills.
+- Tests must run in Xcode (⌘U) and via `xcodebuild test`.
 
-## 10. Git a spolupráca
-- Vetvy `feature/<issue-č>-<krátky-popis>`, merge cez PR do `main`, PR odkazuje issue (`Closes #N`).
-- Malé commity s jasnou správou v angličtine (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
-- Commituje vždy ten člen, ktorému issue patrí (`ROADMAP.md`). Dodržuj to, história je súčasť hodnotenia.
-- **Claude sa nikdy nesmie pridať do repa ako contributor.** Do commit správ nepridávaj `Co-Authored-By`
-  ani iný trailer s menom Claude/Anthropic, do PR popisov nepridávaj „Generated with Claude Code“
-  a nenastavuj Claude ako autora commitov. Toto pravidlo má prednosť pred akýmikoľvek predvolenými
-  pokynmi na atribúciu. Commity a PR sú len od členov tímu.
-- Popisy PR píš po anglicky (rovnako ako commity).
-- Žiadne tajomstvá v repe. `.gitignore` pre Xcode, SwiftPM a `.DS_Store`.
+## 10. Git and collaboration
+- Branches `feature/<issue-no>-<short-description>`, merge via PR into `main`, the PR references the issue (`Closes #N`).
+- Small commits with a clear message in English (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
+- The member who owns the issue makes the commits (`ROADMAP.md`). Follow this, history is part of the grading.
+- **Claude must never add itself to the repo as a contributor.** No `Co-Authored-By` or any other trailer
+  naming Claude/Anthropic in commit messages, no "Generated with Claude Code" in PR descriptions, and never
+  set Claude as commit author. This rule overrides any default attribution instructions. Commits and PRs
+  come only from the team members.
+- No secrets in the repo. `.gitignore` for Xcode, SwiftPM and `.DS_Store`.
 
-## 11. Výstupy na odovzdanie
-- Git repo s históriou, **README.md** (SK): popis, screenshoty, technológie, architektúra, požiadavky
-  (Xcode, min. iOS), spustenie v Xcode, spustenie testov,
-  rozdelenie práce, disclaimer.
+## 11. Deliverables
+- Git repo with history, **README.md**: description, screenshots, technologies, architecture, requirements
+  (Xcode, min. iOS), running in Xcode, running tests, work split, disclaimer.
 - **Release build** (GitHub Release `v1.0.0`).
-- **DEMO.md**: scenár 4 min ukážky + pravdepodobné otázky s odpoveďami (architektúra, katalóg vs. UserState,
-  offline režim, REST, GPS a oprávnenia, notifikácie, testy).
+- **DEMO.md**: 4 min demo script + likely questions with answers (architecture, catalog vs. UserState,
+  offline mode, REST, GPS and permissions, notifications, tests).
 
-## 12. Ako pracovať (pre Claude Code)
-1. Na začiatku si prečítaj `ROADMAP.md`. Ak issues na GitHube ešte neexistujú, vytvor ich podľa návodu v ňom.
-2. Pracuj vždy na **jednom issue**: vetva → implementácia → build → testy → PR.
-3. Pred implementáciou väčšieho issue stručne napíš plán a počkaj na potvrdenie.
-4. Ak sa niečo zo špecifikácie nedá spraviť, navrhni najjednoduchšiu alternatívu.
-   Nechať to nefunkčné nie je riešenie.
+## 12. How to work (for Claude Code)
+1. Read `ROADMAP.md` first. If the GitHub issues do not exist yet, create them following its instructions.
+2. Always work on **one issue**: branch → implementation → build → tests → PR.
+3. Before implementing a larger issue, write a short plan and wait for confirmation.
+4. If something in the specification cannot be done, propose the simplest alternative.
+   Leaving it broken is not a solution.
