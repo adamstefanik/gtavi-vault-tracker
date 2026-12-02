@@ -18,7 +18,7 @@ final class PersistenceServiceTests: XCTestCase {
         state.robbedIds = ["a"]
         state.robbedAt = ["a": Date(timeIntervalSinceReferenceDate: 1)]
         state.bookmarkedIds = ["b"]
-        state.intelNotes = ["a": "ľščť 🔫"]
+        state.intelNotes = ["a": "日本語 🔫"]
         state.waypointId = "b"
         state.reminderIds = ["a"]
         try PersistenceService(directory: directory).saveUserState(state)
