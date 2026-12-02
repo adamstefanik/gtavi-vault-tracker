@@ -1,5 +1,7 @@
 # Vault Tracker VI
 
+![CI](https://github.com/adamstefanik/gtavi-vault-tracker/actions/workflows/ci.yml/badge.svg)
+
 Neoficiálna fan companion appka pre iPhone na sledovanie a plánovanie bankových lúpeží v GTA VI
 (Leonida / Vice City). Taktický heist organizér v štýle 80s neon synthwave: tmavé glassmorphism karty,
 ružovo-cyanové akcenty a nočná mapa. Projekt do predmetu AP5PM (UTB).
@@ -71,7 +73,7 @@ Sources/VaultTracker/      SwiftUI obrazovky a dizajn systém (závisí na Core)
 
 ## Požiadavky
 
-- macOS, Xcode (overené na 27.2), iOS 17+
+- macOS, Xcode (overené na 26.3), iOS 17+
 
 ## Spustenie
 
@@ -92,6 +94,8 @@ xcodebuild test -workspace Project.xcworkspace -scheme "VaultTracker App" \
   -destination "platform=iOS Simulator,name=iPhone 17 Pro" \
   -only-testing:VaultTrackerCoreTests/MapViewModelTests
 ```
+
+Build a všetky testy (aj Release konfigurácia) beží automaticky v GitHub Actions (`.github/workflows/ci.yml`) pri každom pushi do `main` a v každom PR.
 
 Testy pokrývajú ViewModely, repozitár (merge katalógu a stavu), `CatalogService` (mock `URLSession`,
 fallback na cache), `PersistenceService` (dočasný adresár), projekciu mapy a pripomienky.
