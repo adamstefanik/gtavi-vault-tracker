@@ -14,6 +14,14 @@ public final class LocationService: NSObject, LocationServicing, @preconcurrency
         manager.desiredAccuracy = kCLLocationAccuracyKilometer
     }
 
+    public var permission: LocationPermission {
+        switch manager.authorizationStatus {
+        case .authorizedWhenInUse, .authorizedAlways: .granted
+        case .notDetermined: .notDetermined
+        default: .denied
+        }
+    }
+
     private var isAuthorized: Bool {
         manager.authorizationStatus == .authorizedWhenInUse || manager.authorizationStatus == .authorizedAlways
     }

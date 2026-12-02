@@ -11,8 +11,14 @@ public struct DeviceLocation: Equatable, Sendable {
     }
 }
 
+public enum LocationPermission: Equatable, Sendable {
+    case notDetermined, denied, granted
+}
+
 @MainActor
 public protocol LocationServicing {
+    /// Current permission, without asking the user.
+    var permission: LocationPermission { get }
     /// Asks for When-In-Use access if needed. Returns false when denied.
     func requestAuthorization() async -> Bool
     /// Current position, or nil when denied or unavailable ("GPS OFFLINE").
