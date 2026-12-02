@@ -1,6 +1,6 @@
 PRODUCT_NAME = VaultTracker
 PRODUCT_BUNDLE_IDENTIFIER = com.vaulttracker.vi
-MARKETING_VERSION = 0.0.1
+MARKETING_VERSION = 1.0.0
 CURRENT_PROJECT_VERSION = 1
 
 // The app module must not share its name with the Swift package module
