@@ -24,7 +24,7 @@ struct PrimaryButton: View {
     }
 }
 
-private struct PrimaryButtonStyle: ButtonStyle {
+struct PrimaryButtonStyle: ButtonStyle {
     let style: PrimaryButton.Style
 
     func makeBody(configuration: Configuration) -> some View {
