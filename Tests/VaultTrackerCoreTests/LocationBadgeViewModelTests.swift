@@ -4,6 +4,7 @@ import XCTest
 @MainActor
 private final class MockLocationService: LocationServicing {
     var authorized = true
+    var permission: LocationPermission = .granted
     var location: DeviceLocation?
     private(set) var locationRequests = 0
 

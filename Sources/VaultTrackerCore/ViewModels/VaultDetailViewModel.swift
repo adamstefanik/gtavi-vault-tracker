@@ -12,12 +12,16 @@ public final class VaultDetailViewModel {
     public private(set) var noteStatus: NoteStatus = .encrypted
 
     private let repository: VaultRepository
+    private let reminders: ReminderCenter?
     private let debounce: Duration
+    /// Hint after the last attempt to switch the reminder on.
+    public private(set) var reminderMessage: String?
     @ObservationIgnored private var pendingSave: Task<Void, Never>?
 
-    public init(vaultId: String, repository: VaultRepository, debounce: Duration = .milliseconds(500)) {
+    public init(vaultId: String, repository: VaultRepository, reminders: ReminderCenter? = nil, debounce: Duration = .milliseconds(500)) {
         self.vaultId = vaultId
         self.repository = repository
+        self.reminders = reminders
         self.debounce = debounce
         note = repository.note(for: vaultId)
     }
@@ -45,6 +49,45 @@ public final class VaultDetailViewModel {
         Entry: \(vault.entryVector)
         Getaway: \(vault.getawayStrategy)
         """
+    }
+
+    // MARK: Heist window reminder
+
+    /// Reminder time of the vault's heist window, e.g. "13:45". Nil for vaults without a usable window.
+    public var reminderTimeLabel: String? {
+        guard reminders != nil, let window = vault?.reminderWindow else { return nil }
+        return ReminderTime.reminder(forWindow: window)?.label
+    }
+
+    public var showsReminder: Bool { reminderTimeLabel != nil }
+
+    public var reminderWindow: String? { vault?.reminderWindow }
+
+    public var isReminderOn: Bool {
+        guard let vault, let reminders else { return false }
+        return reminders.isReminderOn(vault)
+    }
+
+    public var isReminderAvailable: Bool { reminders?.isEnabled ?? false }
+
+    public var reminderCaption: String {
+        guard let time = reminderTimeLabel else { return "" }
+        if let reminderMessage { return reminderMessage }
+        if !isReminderAvailable { return "Reminders are switched off in Settings." }
+        return isReminderOn
+            ? "Reminder set for \(time) every day."
+            : "Notifies you \(ReminderTime.leadMinutes) min before the window opens (\(time))."
+    }
+
+    public func setReminder(_ on: Bool) async {
+        guard let vault, let reminders else { return }
+        let outcome = await reminders.setReminder(for: vault, on: on)
+        reminderMessage = switch outcome {
+        case .scheduled, .cancelled: nil
+        case .disabled: "Reminders are switched off in Settings."
+        case .permissionDenied: "Notifications are blocked. Allow them in system settings."
+        case .noWindow, .failed: "The reminder could not be set."
+        }
     }
 
     public func toggleRobbed() { repository.toggleRobbed(vaultId) }

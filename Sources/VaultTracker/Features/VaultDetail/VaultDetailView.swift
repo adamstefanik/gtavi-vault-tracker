@@ -6,8 +6,8 @@ struct VaultDetailView: View {
     @State private var isConfirmingUnmark = false
     @Environment(\.scenePhase) private var scenePhase
 
-    init(vaultId: String, repository: VaultRepository) {
-        _model = State(initialValue: VaultDetailViewModel(vaultId: vaultId, repository: repository))
+    init(vaultId: String, repository: VaultRepository, reminders: ReminderCenter? = nil) {
+        _model = State(initialValue: VaultDetailViewModel(vaultId: vaultId, repository: repository, reminders: reminders))
     }
 
     var body: some View {
@@ -18,6 +18,7 @@ struct VaultDetailView: View {
                         header(vault)
                         payout(vault)
                         HeistTimeline(steps: vault.heistPlan)
+                        ReminderSection(model: model)
                         section("GETAWAY STRATEGY") { Text(vault.getawayStrategy) }
                         scratchpad
                         action

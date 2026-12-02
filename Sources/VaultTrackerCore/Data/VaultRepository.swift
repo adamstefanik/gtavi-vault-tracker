@@ -94,6 +94,9 @@ public final class VaultRepository {
     public func vault(id: String) -> Vault? { vaults.first { $0.id == id } }
     public func isRobbed(_ id: String) -> Bool { userState.robbedIds.contains(id) }
     public func isBookmarked(_ id: String) -> Bool { userState.bookmarkedIds.contains(id) }
+    public func isReminderOn(_ id: String) -> Bool { userState.reminderIds.contains(id) }
+    /// Vaults in the catalog with a reminder switched on.
+    public var reminderVaults: [Vault] { vaults.filter { userState.reminderIds.contains($0.id) } }
     public func note(for id: String) -> String {
         userState.intelNotes[id] ?? vault(id: id)?.defaultIntelNote ?? ""
     }
@@ -107,6 +110,11 @@ public final class VaultRepository {
             userState.robbedIds.insert(id)
             userState.robbedAt[id] = now()
         }
+        save()
+    }
+
+    public func setReminder(_ id: String, on: Bool) {
+        if on { userState.reminderIds.insert(id) } else { userState.reminderIds.remove(id) }
         save()
     }
 
