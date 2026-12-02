@@ -1,4 +1,4 @@
-// Generates the pre-blurred app background (CLAUDE.md §7.3).
+// Generates the pre-blurred app background.
 // Usage: swift scripts/blur-background.swift <input.jpg> <output.jpg> [radius]
 import CoreImage
 import Foundation

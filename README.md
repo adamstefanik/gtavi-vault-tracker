@@ -117,7 +117,6 @@ gtavi-vault-tracker/
 ├── assets/                     source images
 ├── scripts/                    background and icon generators
 ├── DEMO.md                     defense script
-├── ROADMAP.md                  work plan
 ├── LICENSE
 └── README.md
 ```

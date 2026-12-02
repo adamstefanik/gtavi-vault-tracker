@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Color tokens and metrics from CLAUDE.md §7.1.
+/// Color tokens and metrics.
 enum Theme {
     // Surfaces
     static let overlay = Color(hex: 0x0F131E, opacity: 0.80)
@@ -34,7 +34,7 @@ enum Theme {
     static let mapLand = Color(hex: 0x182232)
     static let mapHighway = Color(hex: 0xE2B170)
 
-    // Semantic: security tiers and vault status (§7.4)
+    // Semantic: security tiers and vault status
     static let securityHigh = danger
     static let securityMed = orange
     static let securityLow = teal

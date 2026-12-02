@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Interim subset of the palette from CLAUDE.md §7.1. Replace with `Theme` and `GlassCard` once #2 is merged.
+/// Interim subset of the palette. To be replaced with `Theme` and `GlassCard`.
 enum InterimStyle {
     static let surface = Color(red: 15 / 255, green: 19 / 255, blue: 30 / 255)
     static let card = Color(red: 23 / 255, green: 27 / 255, blue: 39 / 255).opacity(0.75)

@@ -2,7 +2,7 @@
 
 Setup: clean install on the *iPhone 17 Pro* simulator, location 50.08, 14.42, location allowed, network on.
 Run a Debug build from Xcode (the test reminder button exists only there).
-Backup: recorded video / screenshots from `docs/screenshots` in case the simulator fails.
+Backup: a recorded video or screenshots in case the simulator fails.
 
 ## Script (≈ 4 min)
 
