@@ -1,0 +1,304 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-30T00:00:00Z",
+  "vaults": [
+    {
+      "id": "vl-094",
+      "contractNo": 4,
+      "name": "Pacific Reserve",
+      "location": "Port Gelhorn Docks & Industrial Wharf",
+      "region": "Port Gelhorn // Sector 4",
+      "securityTier": "HIGH SEC",
+      "baseStatus": "READY FOR BREACH",
+      "priority": "ALPHA",
+      "payoutMin": 250000,
+      "payoutMax": 450000,
+      "swatResponseSeconds": 90,
+      "entryVector": "Rooftop AC Vent",
+      "lootType": "Bearer Bonds & Gold Bullion",
+      "cctvCameras": 6,
+      "armoredGuards": 4,
+      "coordinates": {
+        "lat": 24.55,
+        "lng": -81.78
+      },
+      "heistPlan": [
+        {
+          "step": 1,
+          "title": "Follow the Cash Truck",
+          "window": "14:00 - 16:00",
+          "description": "Intercept Securicar route from Port Terminal between 14:00 - 16:00. Note the escort vehicles."
+        },
+        {
+          "step": 2,
+          "title": "Handle Staff, Alarm and Cameras",
+          "description": "Disable external breaker box behind the shipping container; pacify 2 lobby tellers and guard station."
+        },
+        {
+          "step": 3,
+          "title": "Open the Vault",
+          "timeEst": "EST. 180s",
+          "description": "Thermal drill the dual biometric deadbolts (est. 180s) or bypass digital keypad with crypto dongle."
+        },
+        {
+          "step": 4,
+          "title": "Escape",
+          "tag": "3-STAR WANTED",
+          "tagColor": "red",
+          "description": "Trigger smoke screen in delivery alleyway, evade 3-star pursuit via canal waterways."
+        },
+        {
+          "step": 5,
+          "title": "Sell Marked Bills at a Fence",
+          "tag": "85% RETURN",
+          "tagColor": "cyan",
+          "description": "Deliver duffle bags to Ray's Salvage Yard in South Ambrosia for immediate 85% clean cash laundering."
+        }
+      ],
+      "getawayStrategy": "Stash a 4-seater speed boat under the Port Gelhorn rail bridge for immediate sea evasion. Alternatively, use an off-road SUV to cut through rail yards.",
+      "defaultIntelNote": "Leave secondary jammer near security console. Bring heavy drill bits."
+    },
+    {
+      "id": "vl-001",
+      "contractNo": 1,
+      "name": "Lombank - Downtown",
+      "location": "Downtown Vice City",
+      "region": "Vice City Downtown",
+      "securityTier": "HIGH SEC",
+      "baseStatus": "READY FOR BREACH",
+      "priority": "BRAVO",
+      "payoutMin": 180000,
+      "payoutMax": 320000,
+      "swatResponseSeconds": 75,
+      "entryVector": "Subterranean Subway Grate",
+      "lootType": "Unmarked Bills",
+      "cctvCameras": 8,
+      "armoredGuards": 5,
+      "coordinates": {
+        "lat": 25.77,
+        "lng": -80.19
+      },
+      "heistPlan": [],
+      "getawayStrategy": "Motorbike through pedestrian subway tunnels.",
+      "defaultIntelNote": "Manager carries duplicate keycard on upper floor."
+    },
+    {
+      "id": "vl-002",
+      "contractNo": 2,
+      "name": "Fleeca - Ocean Beach",
+      "location": "Ocean Beach Promenade",
+      "region": "Ocean Beach Strip",
+      "securityTier": "LOW SEC",
+      "baseStatus": "READY FOR BREACH",
+      "priority": "CHARLIE",
+      "payoutMin": 65000,
+      "payoutMax": 110000,
+      "swatResponseSeconds": 120,
+      "entryVector": "Rear Alley Fire Door",
+      "lootType": "Cash Drawers & Safety Boxes",
+      "cctvCameras": 3,
+      "armoredGuards": 1,
+      "coordinates": {
+        "lat": 25.76,
+        "lng": -80.13
+      },
+      "heistPlan": [],
+      "getawayStrategy": "Jetski waiting at adjacent South Beach marina.",
+      "defaultIntelNote": "No security doors on back office."
+    },
+    {
+      "id": "vl-003",
+      "contractNo": 3,
+      "name": "Fleeca - Tequesta",
+      "location": "Tequesta Cay",
+      "region": "Tequesta Keys",
+      "securityTier": "LOW SEC",
+      "baseStatus": "READY FOR BREACH",
+      "priority": "CHARLIE",
+      "payoutMin": 75000,
+      "payoutMax": 125000,
+      "swatResponseSeconds": 150,
+      "entryVector": "Drive-thru Teller Window",
+      "lootType": "Local Business Deposits",
+      "cctvCameras": 2,
+      "armoredGuards": 1,
+      "coordinates": {
+        "lat": 24.62,
+        "lng": -81.35
+      },
+      "heistPlan": [],
+      "getawayStrategy": "Highway runner towards swamp marshes.",
+      "defaultIntelNote": "Single police cruiser patrol every 15 minutes."
+    },
+    {
+      "id": "vl-005",
+      "contractNo": 5,
+      "name": "Union Depository - Little Haiti",
+      "location": "Bayshore Industrial",
+      "region": "Little Haiti // Sector 2",
+      "securityTier": "HIGH SEC",
+      "baseStatus": "PRIME TARGET",
+      "priority": "ALPHA",
+      "payoutMin": 310000,
+      "payoutMax": 520000,
+      "swatResponseSeconds": 60,
+      "entryVector": "Service Elevator Shaft",
+      "lootType": "State Reserve Bars",
+      "cctvCameras": 12,
+      "armoredGuards": 6,
+      "coordinates": {
+        "lat": 25.81,
+        "lng": -80.2
+      },
+      "heistPlan": [],
+      "getawayStrategy": "Helicopter extraction from rooftop antenna pad.",
+      "defaultIntelNote": "Requires EMP to disable reinforced vault blast doors."
+    },
+    {
+      "id": "vl-006",
+      "contractNo": 6,
+      "name": "Fleeca - Starfish Island",
+      "location": "Starfish Cay",
+      "region": "Starfish Island",
+      "securityTier": "MED SEC",
+      "baseStatus": "READY FOR BREACH",
+      "priority": "BRAVO",
+      "payoutMin": 110000,
+      "payoutMax": 190000,
+      "swatResponseSeconds": 100,
+      "entryVector": "Moat Drainage Pipe",
+      "lootType": "Luxury Yacht Escrow",
+      "cctvCameras": 4,
+      "armoredGuards": 2,
+      "coordinates": {
+        "lat": 25.78,
+        "lng": -80.17
+      },
+      "heistPlan": [],
+      "getawayStrategy": "Speedboat across the bay towards docks.",
+      "defaultIntelNote": "Island bridge can be blocked with decoy vehicle."
+    },
+    {
+      "id": "vl-007",
+      "contractNo": 7,
+      "name": "Blaine & Co - Ambrosia",
+      "location": "North Ambrosia",
+      "region": "Ambrosia County",
+      "securityTier": "MED SEC",
+      "baseStatus": "READY FOR BREACH",
+      "priority": "BRAVO",
+      "payoutMin": 140000,
+      "payoutMax": 240000,
+      "swatResponseSeconds": 110,
+      "entryVector": "Roof Skylight",
+      "lootType": "Commercial Cash Bonds",
+      "cctvCameras": 4,
+      "armoredGuards": 3,
+      "coordinates": {
+        "lat": 26.05,
+        "lng": -80.35
+      },
+      "heistPlan": [],
+      "getawayStrategy": "Off-road dirt bikes into sugarcane fields.",
+      "defaultIntelNote": "Alarm box is located behind electric generator."
+    },
+    {
+      "id": "vl-008",
+      "contractNo": 8,
+      "name": "Palmetto Bank - Vice Shores",
+      "location": "North Beach Strip",
+      "region": "Vice Shores Coast",
+      "securityTier": "MED SEC",
+      "baseStatus": "READY FOR BREACH",
+      "priority": "CHARLIE",
+      "payoutMin": 120000,
+      "payoutMax": 210000,
+      "swatResponseSeconds": 95,
+      "entryVector": "Basement Parking Gate",
+      "lootType": "Casino Chip Reserves",
+      "cctvCameras": 5,
+      "armoredGuards": 2,
+      "coordinates": {
+        "lat": 25.86,
+        "lng": -80.12
+      },
+      "heistPlan": [],
+      "getawayStrategy": "Muscle car straight down interstate highway.",
+      "defaultIntelNote": "Guard shift changes at midnight sharp."
+    }
+  ],
+  "pois": [
+    {
+      "id": "poi-s01",
+      "name": "Wharf Office Safe",
+      "type": "safe",
+      "coordinates": {
+        "lat": 24.58,
+        "lng": -81.7
+      }
+    },
+    {
+      "id": "poi-s02",
+      "name": "Pawn Shop Back Room",
+      "type": "safe",
+      "coordinates": {
+        "lat": 25.79,
+        "lng": -80.22
+      }
+    },
+    {
+      "id": "poi-s03",
+      "name": "Marina Club Safe",
+      "type": "safe",
+      "coordinates": {
+        "lat": 25.74,
+        "lng": -80.14
+      }
+    },
+    {
+      "id": "poi-s04",
+      "name": "Sugar Mill Lockbox",
+      "type": "safe",
+      "coordinates": {
+        "lat": 26.01,
+        "lng": -80.4
+      }
+    },
+    {
+      "id": "poi-a01",
+      "name": "Ocean Drive ATM",
+      "type": "atm",
+      "coordinates": {
+        "lat": 25.77,
+        "lng": -80.13
+      }
+    },
+    {
+      "id": "poi-a02",
+      "name": "Downtown Plaza ATM",
+      "type": "atm",
+      "coordinates": {
+        "lat": 25.76,
+        "lng": -80.19
+      }
+    },
+    {
+      "id": "poi-a03",
+      "name": "Keys Gas Station ATM",
+      "type": "atm",
+      "coordinates": {
+        "lat": 24.66,
+        "lng": -81.3
+      }
+    },
+    {
+      "id": "poi-a04",
+      "name": "Vice Shores Mall ATM",
+      "type": "atm",
+      "coordinates": {
+        "lat": 25.88,
+        "lng": -80.13
+      }
+    }
+  ]
+}
