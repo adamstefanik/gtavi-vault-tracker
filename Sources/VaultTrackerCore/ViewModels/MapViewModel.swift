@@ -44,6 +44,9 @@ public final class MapViewModel {
         self.repository = repository
     }
 
+    /// Load state of the catalog, so the screen can show loading, empty and error instead of an empty map.
+    public var phase: LoadPhase { repository.phase }
+
     // MARK: Projection
 
     public var bounds: GeoBounds {

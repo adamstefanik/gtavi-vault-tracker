@@ -30,10 +30,17 @@ public final class AppShellViewModel {
     public private(set) var isSearching = false
 
     private let listModel: VaultListViewModel
+    private let repository: VaultRepository?
 
-    public init(listModel: VaultListViewModel) {
+    public init(listModel: VaultListViewModel, repository: VaultRepository? = nil) {
         self.listModel = listModel
+        self.repository = repository
     }
+
+    /// Set while the last write to disk failed, e.g. "PROGRESS COULD NOT BE SAVED".
+    public var saveErrorMessage: String? { repository?.saveError?.uppercased().replacing(/\.$/, with: "") }
+
+    public func dismissSaveError() { repository?.saveError = nil }
 
     public func select(_ tab: AppTab) {
         selectedTab = tab

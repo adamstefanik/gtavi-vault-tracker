@@ -126,12 +126,26 @@ struct SettingsView: View {
         }
     }
 
+    private func rowLabel(_ text: String) -> some View {
+        Text(text).font(AppFont.mono(11, weight: .bold, relativeTo: .caption)).tracking(1).foregroundStyle(Theme.textMuted)
+    }
+
+    private func rowValue(_ text: String, color: Color) -> some View {
+        Text(text).font(AppFont.mono(12, weight: .bold, relativeTo: .caption)).foregroundStyle(color)
+    }
+
     private func row(_ label: String, _ value: String, color: Color = Theme.textPrimary) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(label).font(AppFont.mono(11, weight: .bold, relativeTo: .caption)).tracking(1).foregroundStyle(Theme.textMuted)
-            Spacer(minLength: 12)
-            Text(value).font(AppFont.mono(12, weight: .bold, relativeTo: .caption)).foregroundStyle(color)
-                .multilineTextAlignment(.trailing)
+        // Label and value side by side, stacked when the text is too large for one line.
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline) {
+                rowLabel(label)
+                Spacer(minLength: 12)
+                rowValue(value, color: color).multilineTextAlignment(.trailing)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                rowLabel(label)
+                rowValue(value, color: color)
+            }
         }
         .accessibilityElement(children: .combine)
     }

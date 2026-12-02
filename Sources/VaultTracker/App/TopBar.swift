@@ -22,6 +22,8 @@ struct TopBar<Accessory: View>: View {
                         .font(AppFont.mono(10, relativeTo: .caption2))
                         .tracking(1)
                         .foregroundStyle(Theme.textSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
                 Spacer(minLength: 8)
                 Button { shell.toggleSearch() } label: {
@@ -47,6 +49,7 @@ struct TopBar<Accessory: View>: View {
         .padding(.top, 4)
         .padding(.bottom, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .onChange(of: shell.isSearching) { _, isSearching in searchFocused = isSearching }
     }
 
