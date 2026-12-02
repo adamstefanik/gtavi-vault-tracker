@@ -6,6 +6,7 @@ struct MapPinView: View {
     let pin: MapPin
     let isSelected: Bool
     @State private var pulse = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
@@ -37,7 +38,7 @@ struct MapPinView: View {
         .frame(width: pin.kind == .vault ? 44 : 32, height: pin.kind == .vault ? 44 : 32)
         .contentShape(.circle)
         .onAppear {
-            guard pin.state == .target else { return }
+            guard pin.state == .target, !reduceMotion else { return }
             withAnimation(.easeOut(duration: 1.6).repeatForever(autoreverses: false)) { pulse = true }
         }
     }

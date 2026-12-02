@@ -7,8 +7,23 @@ struct MapScreen: View {
     let model: MapViewModel
     @GestureState private var pinch: CGFloat = 1
     @GestureState private var drag: CGSize = .zero
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        switch model.phase {
+        case .loaded: map
+        case .loading:
+            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity).appBackground()
+        case .empty:
+            ContentUnavailableView("No vaults in the catalog", systemImage: "map").appBackground()
+        case .error(let message):
+            ContentUnavailableView("Intel unavailable", systemImage: "exclamationmark.triangle",
+                                   description: Text(message))
+                .appBackground()
+        }
+    }
+
+    private var map: some View {
         GeometryReader { proxy in
             let size = proxy.size
             let side = Double(min(size.width, size.height))
@@ -30,12 +45,12 @@ struct MapScreen: View {
             .overlay(alignment: .top) { searchAndFilters(side: side) }
             .overlay(alignment: .bottom) {
                 if let vault = model.selectedVault {
-                    IntelDrawer(vault: vault, model: model) { select(nil) }
+                    IntelDrawer(vault: vault, model: model, maxHeight: size.height * 0.62) { select(nil) }
                         .padding(12)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
-            .animation(.smooth, value: model.selectedId)
+            .animation(reduceMotion ? nil : .smooth, value: model.selectedId)
             .onChange(of: model.selectedId, initial: true) { focusSelection(side: side, size: size) }
             // The first layout pass can report a zero size; focus again once the real size is known.
             .onChange(of: side) { old, _ in if old <= 0 { focusSelection(side: side, size: size) } }
@@ -65,6 +80,7 @@ struct MapScreen: View {
                 // Estimated width of the monospaced text, to keep the callout on screen.
                 let half = Double(text.count) * 3.4 + 12
                 MapCallout(text: text)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .position(x: min(max(position.x, half + 8), size.width - half - 8), y: position.y - 34)
                     .allowsHitTesting(false)
             }
@@ -76,11 +92,16 @@ struct MapScreen: View {
     private func focusSelection(side: Double, size: CGSize) {
         guard side > 0, model.selectedId != nil else { return }
         let shift = model.selectedVault == nil ? 0 : size.height * 0.14
-        withAnimation(.smooth) { model.focusSelection(side: side, verticalShift: shift) }
+        animate { model.focusSelection(side: side, verticalShift: shift) }
     }
 
     private func select(_ id: String?) {
-        withAnimation(.smooth) { model.select(id) }
+        animate { model.select(id) }
+    }
+
+    /// Smooth by default, instant when the user prefers reduced motion.
+    private func animate(_ changes: () -> Void) {
+        if reduceMotion { changes() } else { withAnimation(.smooth, changes) }
     }
 
     private var emptyState: some View {
@@ -150,6 +171,7 @@ struct MapScreen: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private func controls(side: Double) -> some View {
@@ -165,7 +187,7 @@ struct MapScreen: View {
 
     private func controlButton(_ systemImage: String, label: String, isOn: Bool = false, action: @escaping () -> Void) -> some View {
         Button {
-            withAnimation(.smooth) { action() }
+            animate { action() }
         } label: {
             Image(systemName: systemImage)
                 .font(.system(size: 17, weight: .semibold))

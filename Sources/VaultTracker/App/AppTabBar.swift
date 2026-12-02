@@ -17,6 +17,8 @@ struct AppTabBar: View {
                             .font(AppFont.mono(10, weight: .bold, relativeTo: .caption2))
                             .textCase(.uppercase)
                             .tracking(1)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                     }
                     .foregroundStyle(isSelected ? Theme.primaryPink : Theme.textMuted)
                     .frame(maxWidth: .infinity, minHeight: 49)
@@ -36,6 +38,8 @@ struct AppTabBar: View {
             }
         }
         .padding(.top, 4)
+        // Bars keep a usable height; the content below them scales to the largest sizes.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .background {
             Rectangle().fill(.ultraThinMaterial)
                 .overlay { Theme.surfaceDim.opacity(0.7) }

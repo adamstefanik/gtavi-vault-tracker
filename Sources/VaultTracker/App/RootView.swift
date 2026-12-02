@@ -22,7 +22,7 @@ struct RootView: View {
         _repository = State(initialValue: repository)
         _listModel = State(initialValue: listModel)
         _mapModel = State(initialValue: MapViewModel(repository: repository))
-        _shell = State(initialValue: AppShellViewModel(listModel: listModel))
+        _shell = State(initialValue: AppShellViewModel(listModel: listModel, repository: repository))
         _gps = State(initialValue: LocationBadgeViewModel(service: location))
         _reminders = State(initialValue: reminders)
         _settingsModel = State(initialValue: SettingsViewModel(repository: repository, reminders: reminders, location: location))
@@ -36,7 +36,14 @@ struct RootView: View {
         }
         .toolbar(.hidden, for: .tabBar)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            AppTabBar(selection: shell.selectedTab) { shell.select($0) }
+            VStack(spacing: 0) {
+                if let message = shell.saveErrorMessage {
+                    SaveErrorBanner(message: message) { shell.dismissSaveError() }
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+                AppTabBar(selection: shell.selectedTab) { shell.select($0) }
+            }
+            .animation(.smooth, value: shell.saveErrorMessage)
         }
         .environment(repository)
         .preferredColorScheme(.dark)

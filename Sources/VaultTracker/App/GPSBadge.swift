@@ -14,6 +14,8 @@ struct GPSBadge: View {
                 .font(AppFont.mono(11, weight: .bold, relativeTo: .caption2))
                 .tracking(1)
                 .foregroundStyle(color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
