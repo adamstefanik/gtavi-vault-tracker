@@ -14,12 +14,12 @@ private final class ForegroundPresenter: NSObject, UNUserNotificationCenterDeleg
 @MainActor
 public final class NotificationService: NotificationServicing {
     private let center: UNUserNotificationCenter
-    // The center keeps only a weak reference to its delegate.
-    private let presenter = ForegroundPresenter()
+    // The center keeps only a weak reference to its delegate, so one instance lives for the whole run.
+    private static let presenter = ForegroundPresenter()
 
     public init(center: UNUserNotificationCenter = .current()) {
         self.center = center
-        center.delegate = presenter
+        center.delegate = Self.presenter
     }
 
     public func permission() async -> NotificationPermission {
