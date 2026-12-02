@@ -6,7 +6,7 @@ struct VaultListView: View {
 
     var body: some View {
         content
-            .background(InterimStyle.surface)
+            .appBackground()
             .sensoryFeedback(.impact, trigger: model.cleared)
             .sensoryFeedback(.success, trigger: model.trophyUnlockCount)
     }

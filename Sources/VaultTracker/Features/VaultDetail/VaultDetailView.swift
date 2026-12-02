@@ -29,7 +29,7 @@ struct VaultDetailView: View {
                 ContentUnavailableView("Target no longer in the catalog", systemImage: "lock.slash")
             }
         }
-        .background(InterimStyle.surface)
+        .appBackground()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
         .sensoryFeedback(.impact, trigger: model.isRobbed)

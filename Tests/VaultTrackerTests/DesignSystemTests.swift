@@ -58,3 +58,9 @@ final class DesignSystemTests: XCTestCase {
         }
     }
 }
+
+extension DesignSystemTests {
+    func testBlurredBackgroundAssetIsBundled() {
+        XCTAssertNotNil(UIImage(named: AppBackground.assetName, in: .module, with: nil))
+    }
+}
