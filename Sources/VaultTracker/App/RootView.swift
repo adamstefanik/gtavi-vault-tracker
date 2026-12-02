@@ -6,6 +6,8 @@ struct RootView: View {
     @State private var repository: VaultRepository
     @State private var listModel: VaultListViewModel
     @State private var shell: AppShellViewModel
+    @State private var gps = LocationBadgeViewModel(service: LocationService())
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         let repository = VaultRepository(persistence: PersistenceService(), catalogService: CatalogService())
@@ -31,6 +33,10 @@ struct RootView: View {
             repository.load()
             await repository.sync()
         }
+        .task { await gps.refresh() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await gps.refresh() } }
+        }
     }
 
     /// One tab: its own navigation stack with the top bar on the root screen. Pushed screens
@@ -39,7 +45,7 @@ struct RootView: View {
         NavigationStack {
             content()
                 .safeAreaInset(edge: .top, spacing: 0) {
-                    TopBar(shell: shell, searchText: Bindable(listModel).searchText) { EmptyView() }
+                    TopBar(shell: shell, searchText: Bindable(listModel).searchText) { GPSBadge(model: gps) }
                 }
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: String.self) { id in
