@@ -64,6 +64,28 @@ final class MapViewModelTests: XCTestCase {
         XCTAssertEqual(pin.point, model.bounds.project(vault.coordinates))
     }
 
+    // MARK: Load state
+
+    func testPhaseFollowsTheCatalog() throws {
+        XCTAssertEqual(try makeModel().phase, .loaded)
+
+        let failing = VaultRepository(persistence: MockPersistence(), bundledCatalog: { throw CatalogError.missingBundledFile })
+        failing.load()
+        guard case .error = MapViewModel(repository: failing).phase else { return XCTFail("expected an error phase") }
+
+        let notLoaded = VaultRepository(persistence: MockPersistence(), bundledCatalog: { makeCatalog(["a"]) })
+        XCTAssertEqual(MapViewModel(repository: notLoaded).phase, .loading)
+    }
+
+    func testMapWithoutCatalogHasNoPinsAndSafeBounds() {
+        let failing = VaultRepository(persistence: MockPersistence(), bundledCatalog: { throw CatalogError.missingBundledFile })
+        failing.load()
+        let model = MapViewModel(repository: failing)
+        XCTAssertTrue(model.visiblePins.isEmpty)
+        XCTAssertGreaterThan(model.bounds.maxLat, model.bounds.minLat)
+        XCTAssertNil(model.selectedVault)
+    }
+
     // MARK: Filters and search
 
     func testPillCounts() throws {
