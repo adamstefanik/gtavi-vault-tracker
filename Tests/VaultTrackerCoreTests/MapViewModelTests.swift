@@ -64,6 +64,27 @@ final class MapViewModelTests: XCTestCase {
         XCTAssertEqual(pin.point, model.bounds.project(vault.coordinates))
     }
 
+    // MARK: Small API surface
+
+    func testFilterIdsAreUniqueAndStable() {
+        XCTAssertEqual(MapFilter.allCases.map(\.id), ["ALL VAULTS", "BANKS", "SAFES", "CLEARED"])
+    }
+
+    func testIsRobbedFollowsTheRepository() throws {
+        let model = try makeModel(robbed: 1)
+        let vaults = try BundledCatalog.load().vaults
+        XCTAssertEqual(vaults.filter { model.isRobbed($0) }.count, 1)
+    }
+
+    func testPinchZoomChangesTheCameraScale() throws {
+        let model = try makeModel()
+        let before = model.camera.zoom
+        model.zoom(by: 1.5, side: 400)
+        XCTAssertGreaterThan(model.camera.zoom, before)
+        model.zoom(by: 1 / 1.5, side: 400)
+        XCTAssertEqual(model.camera.zoom, before, accuracy: 0.0001)
+    }
+
     // MARK: Load state
 
     func testPhaseFollowsTheCatalog() throws {
