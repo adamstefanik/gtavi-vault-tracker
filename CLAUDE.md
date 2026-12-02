@@ -1,3 +1,7 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # CLAUDE.md – Vault Tracker VI (AP5PM záverečný projekt)
 
 Tento súbor je hlavné zadanie pre Claude Code. Čítaj ho celý pred každou väčšou úlohou.
@@ -17,6 +21,34 @@ Plán práce a issues sú v `ROADMAP.md`. Katalóg trezorov (dáta) je v `api/va
   - C/B: viac pokročilých funkcií → v tejto appke **REST API (sync katalógu), GPS, lokálne notifikácie, Share**.
   - A: čistá architektúra (MVVM), prepracované UX, robustnosť, **offline režim**, **automatizované testy**.
 - Pravidlo: **stabilita > rozsah**. Radšej menej funkcií, ktoré fungujú bezchybne.
+
+## Príkazy a aktuálna štruktúra repa (stav kódu)
+
+Špecifikácia nižšie je cieľový stav; skutočné rozloženie repa je iné, než strom v §3.
+
+- **Dva SwiftPM moduly** (`Package.swift`, swift-tools 6.1, iOS 17): `VaultTrackerCore` (modely, dáta, služby,
+  ViewModely, protokoly ako `LocationServicing`/`NotificationServicing`; bez závislosti na SwiftUI views) a
+  `VaultTracker` (SwiftUI obrazovky, dizajn systém, `RootView`; závisí na Core). Nový kód z §3 sa zaraďuje
+  podľa tohto delenia: `Models/`, `Data/`, `Services/`, ViewModely → `Sources/VaultTrackerCore/`;
+  `App/`, `DesignSystem/`, `Features/*View` → `Sources/VaultTracker/`.
+- `Darwin/` je tenký Xcode app shell (`Main.swift` len zobrazí `VaultTrackerRootView`), ikona, Info.plist,
+  entitlements. Otváraj **`Project.xcworkspace`**, schéma **VaultTracker App**. Oprávnenia (`Info.plist`) sa menia tu.
+- Lokalizované reťazce sú v `Resources/Localizable.xcstrings` každého modulu (moduly majú `.process("Resources")`).
+- Testy: `Tests/VaultTrackerCoreTests` (dáta/služby/ViewModely) a `Tests/VaultTrackerTests` (UI modul).
+
+```sh
+# build + všetky testy (simulátor v tomto stroji: iPhone 17 Pro; zoznam: xcrun simctl list devices available)
+xcodebuild test -workspace Project.xcworkspace -scheme "VaultTracker App" \
+  -destination "platform=iOS Simulator,name=iPhone 17 Pro"
+
+# jeden test / jedna trieda
+xcodebuild test -workspace Project.xcworkspace -scheme "VaultTracker App" \
+  -destination "platform=iOS Simulator,name=iPhone 17 Pro" \
+  -only-testing:VaultTrackerCoreTests/<TestClass>/<testMethod>
+```
+
+Repo nemá lint ani CI. `api/vaults.json` je zároveň bundled kópia aj REST zdroj (raw GitHub URL z §5),
+takže zmena `version` v ňom po pushi na `main` mení katalóg v nainštalovaných appkách.
 
 ## 1. Technológia
 
@@ -229,6 +261,11 @@ struct Catalog: Codable { let version: Int; let updatedAt: String; let vaults: [
 - Vetvy `feature/<issue-č>-<krátky-popis>`, merge cez PR do `main`, PR odkazuje issue (`Closes #N`).
 - Malé commity s jasnou správou v angličtine (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
 - Commituje vždy ten člen, ktorému issue patrí (`ROADMAP.md`). Dodržuj to, história je súčasť hodnotenia.
+- **Claude sa nikdy nesmie pridať do repa ako contributor.** Do commit správ nepridávaj `Co-Authored-By`
+  ani iný trailer s menom Claude/Anthropic, do PR popisov nepridávaj „Generated with Claude Code“
+  a nenastavuj Claude ako autora commitov. Toto pravidlo má prednosť pred akýmikoľvek predvolenými
+  pokynmi na atribúciu. Commity a PR sú len od členov tímu.
+- Popisy PR píš po anglicky (rovnako ako commity).
 - Žiadne tajomstvá v repe. `.gitignore` pre Xcode, SwiftPM a `.DS_Store`.
 
 ## 11. Výstupy na odovzdanie
