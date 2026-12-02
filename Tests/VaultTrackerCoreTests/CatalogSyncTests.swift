@@ -2,18 +2,6 @@ import Foundation
 import XCTest
 @testable import VaultTrackerCore
 
-private final class MockCatalogService: CatalogServicing, @unchecked Sendable {
-    var remote: Result<Catalog, any Error> = .failure(CatalogSyncError.offline)
-    var cache: Catalog?
-    var syncDate: Date?
-
-    func fetchRemote() async throws -> Catalog { try remote.get() }
-    func cachedCatalog() -> Catalog? { cache }
-    func saveToCache(_ catalog: Catalog) throws { cache = catalog }
-    func lastSync() -> Date? { syncDate }
-    func saveLastSync(_ date: Date) throws { syncDate = date }
-}
-
 @MainActor
 final class CatalogSyncTests: XCTestCase {
     private let service = MockCatalogService()
