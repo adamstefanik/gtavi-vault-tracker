@@ -5,6 +5,7 @@ import VaultTrackerCore
 struct RootView: View {
     @State private var repository: VaultRepository
     @State private var listModel: VaultListViewModel
+    @State private var mapModel: MapViewModel
     @State private var shell: AppShellViewModel
     @State private var gps = LocationBadgeViewModel(service: LocationService())
     @Environment(\.scenePhase) private var scenePhase
@@ -14,13 +15,14 @@ struct RootView: View {
         let listModel = VaultListViewModel(repository: repository)
         _repository = State(initialValue: repository)
         _listModel = State(initialValue: listModel)
+        _mapModel = State(initialValue: MapViewModel(repository: repository))
         _shell = State(initialValue: AppShellViewModel(listModel: listModel))
     }
 
     var body: some View {
         TabView(selection: Binding(get: { shell.selectedTab }, set: { shell.select($0) })) {
             tab(.vaults) { VaultListView(model: listModel).navigationTitle("All Vaults") }
-            tab(.map) { PlaceholderScreen(title: "MAP", systemImage: AppTab.map.systemImage) }
+            tab(.map) { MapScreen(model: mapModel).navigationTitle("Map") }
             tab(.settings) { PlaceholderScreen(title: "SETTINGS", systemImage: AppTab.settings.systemImage) }
         }
         .toolbar(.hidden, for: .tabBar)
@@ -31,6 +33,9 @@ struct RootView: View {
         .preferredColorScheme(.dark)
         .task {
             repository.load()
+            #if DEBUG
+            DebugLaunchOptions.apply(shell: shell, map: mapModel)
+            #endif
             await repository.sync()
         }
         .task { await gps.refresh() }
