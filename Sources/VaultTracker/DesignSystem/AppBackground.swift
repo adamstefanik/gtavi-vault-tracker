@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// App-wide background (CLAUDE.md §7.3): the pre-blurred `BackgroundBlurred` asset under a navy overlay.
+/// App-wide background: the pre-blurred `BackgroundBlurred` asset under a navy overlay.
 /// The blur is baked into the asset (see `scripts/blur-background.swift`), so nothing is blurred at runtime.
 struct AppBackground: View {
     static let assetName = "BackgroundBlurred"

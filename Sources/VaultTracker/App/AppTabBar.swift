@@ -1,7 +1,7 @@
 import SwiftUI
 import VaultTrackerCore
 
-/// Custom bottom tab bar: the active tab is pink with a thin glowing line on top (CLAUDE.md §7.4).
+/// Custom bottom tab bar: the active tab is pink with a thin glowing line on top.
 struct AppTabBar: View {
     let selection: AppTab
     let onSelect: (AppTab) -> Void

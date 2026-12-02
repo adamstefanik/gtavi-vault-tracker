@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Glass panel from §7.4: translucent fill over `.ultraThinMaterial`, 1 px border, no shadows.
+/// Glass panel: translucent fill over `.ultraThinMaterial`, 1 px border, no shadows.
 struct GlassCardModifier: ViewModifier {
     var active = false
     var radius: CGFloat = Theme.Radius.large

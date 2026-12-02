@@ -33,7 +33,7 @@ enum FontRegistry {
     static func registerAll() -> Bool { registered }
 }
 
-/// Fonts from CLAUDE.md §7.2. Falls back to system fonts when a custom font is unavailable.
+/// App fonts. Falls back to system fonts when a custom font is unavailable.
 enum AppFont {
     enum Family: String {
         case spaceGrotesk = "SpaceGrotesk"
@@ -73,7 +73,7 @@ enum AppFont {
 }
 
 extension View {
-    /// Uppercase Space Grotesk heading with wide letter spacing (§7.2).
+    /// Uppercase Space Grotesk heading with wide letter spacing.
     func headingStyle(size: CGFloat = 20, tracking: CGFloat = 2, relativeTo style: Font.TextStyle = .title3) -> some View {
         font(AppFont.display(size, weight: .bold, relativeTo: style))
             .textCase(.uppercase)
