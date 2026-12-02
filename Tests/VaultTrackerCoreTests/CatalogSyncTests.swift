@@ -2,6 +2,15 @@ import Foundation
 import XCTest
 @testable import VaultTrackerCore
 
+/// Answers 200 with the given data, or behaves like a device without a network when there is none.
+private struct FixedClient: HTTPClient {
+    let data: Data?
+    func get(_ url: URL) async throws -> (data: Data, status: Int) {
+        guard let data else { throw URLError(.notConnectedToInternet) }
+        return (data, 200)
+    }
+}
+
 @MainActor
 final class CatalogSyncTests: XCTestCase {
     private let service = MockCatalogService()
@@ -75,5 +84,41 @@ final class CatalogSyncTests: XCTestCase {
         service.remote = .failure(CancellationError())
         await repository.sync()
         XCTAssertEqual(repository.syncStatus, .idle)
+    }
+
+
+    func testInvalidRemoteDataKeepsDataAndShowsFailureBanner() async {
+        let repository = makeRepository()
+        let model = VaultListViewModel(repository: repository)
+        service.remote = .failure(CatalogSyncError.invalidData)
+        await model.sync()
+        XCTAssertEqual(repository.syncStatus, .failed("Received invalid intel."))
+        XCTAssertEqual(model.syncBanner, "SYNC FAILED // CACHED INTEL")
+        XCTAssertEqual(repository.vaults.map(\.id), ["a"])
+        XCTAssertNil(repository.lastSync)
+    }
+
+    /// Real service and real files: what was synced online is still there on an offline launch.
+    func testSyncedCatalogSurvivesOfflineRestart() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let data = try JSONEncoder().encode(makeCatalog(version: 5, ["a", "b"]))
+        func launch(_ client: any HTTPClient) -> VaultRepository {
+            let repository = VaultRepository(
+                persistence: persistence,
+                catalogService: CatalogService(client: client, directory: directory),
+                bundledCatalog: { makeCatalog(["a"]) })
+            repository.load()
+            return repository
+        }
+
+        await launch(FixedClient(data: data)).sync()
+        let offline = launch(FixedClient(data: nil))
+        await offline.sync()
+
+        XCTAssertEqual(offline.catalog?.version, 5)
+        XCTAssertEqual(offline.vaults.map(\.id), ["a", "b"])
+        XCTAssertEqual(offline.syncStatus, .offline)
+        XCTAssertNotNil(offline.lastSync)
     }
 }
