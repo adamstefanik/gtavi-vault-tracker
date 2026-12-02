@@ -78,8 +78,27 @@ final class VaultRepositoryTests: XCTestCase {
         let persistence = MockPersistence()
         let repository = makeRepository(persistence)
         repository.toggleRobbed("a")
+        repository.setReminder("a", on: true)
         repository.reset()
         XCTAssertEqual(persistence.state, UserState())
+    }
+
+    func testReminderIsStoredAndPersisted() {
+        let persistence = MockPersistence()
+        let repository = makeRepository(persistence)
+        XCTAssertFalse(repository.isReminderOn("a"))
+        repository.setReminder("a", on: true)
+        XCTAssertTrue(repository.isReminderOn("a"))
+        XCTAssertEqual(persistence.state.reminderIds, ["a"])
+        XCTAssertEqual(repository.reminderVaults.map(\.id), ["a"])
+        repository.setReminder("a", on: false)
+        XCTAssertTrue(persistence.state.reminderIds.isEmpty)
+    }
+
+    func testReminderOfRemovedVaultIsNotListed() {
+        let persistence = MockPersistence()
+        persistence.state.reminderIds = ["gone"]
+        XCTAssertTrue(makeRepository(persistence).reminderVaults.isEmpty)
     }
 
     func testFailedSaveIsReported() {

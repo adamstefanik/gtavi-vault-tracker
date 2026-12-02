@@ -3,10 +3,13 @@ import Foundation
 
 final class MockPersistence: PersistenceServicing, @unchecked Sendable {
     var state = UserState()
+    var settings = AppSettings()
     var saveCount = 0
     var failsOnSave = false
 
     func loadUserState() -> UserState { state }
+    func loadSettings() -> AppSettings { settings }
+    func saveSettings(_ settings: AppSettings) throws { self.settings = settings }
     func saveUserState(_ state: UserState) throws {
         if failsOnSave { throw CocoaError(.fileWriteOutOfSpace) }
         self.state = state
