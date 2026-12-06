@@ -40,16 +40,18 @@ final class VaultRepositoryTests: XCTestCase {
         XCTAssertEqual(second.note(for: "a"), "drill")
     }
 
-    func testNoteDefaultsToCatalogAndCanBeCleared() {
+    func testNoteStartsEmptyAndIsStored() {
         let repository = makeRepository(MockPersistence())
-        XCTAssertEqual(repository.note(for: "a"), "Default a")
+        XCTAssertEqual(repository.note(for: "a"), "")
+        repository.updateNote("bring drill", for: "a")
+        XCTAssertEqual(repository.note(for: "a"), "bring drill")
         repository.updateNote("", for: "a")
         XCTAssertEqual(repository.note(for: "a"), "")
     }
 
     func testUnchangedNoteIsNotSaved() {
         let persistence = MockPersistence()
-        makeRepository(persistence).updateNote("Default a", for: "a")
+        makeRepository(persistence).updateNote("", for: "a")
         XCTAssertEqual(persistence.saveCount, 0)
     }
 

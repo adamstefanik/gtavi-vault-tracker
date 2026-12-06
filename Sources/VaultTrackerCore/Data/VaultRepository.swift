@@ -93,7 +93,7 @@ public final class VaultRepository {
     public func isRobbed(_ id: String) -> Bool { userState.robbedIds.contains(id) }
     public func isBookmarked(_ id: String) -> Bool { userState.bookmarkedIds.contains(id) }
     public func note(for id: String) -> String {
-        userState.intelNotes[id] ?? vault(id: id)?.defaultIntelNote ?? ""
+        userState.intelNotes[id] ?? ""
     }
 
     // MARK: Actions

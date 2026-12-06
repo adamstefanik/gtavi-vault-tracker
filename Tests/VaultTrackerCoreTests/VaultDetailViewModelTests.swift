@@ -11,9 +11,9 @@ final class VaultDetailViewModelTests: XCTestCase {
         return repository
     }
 
-    func testNoteIsPrefilledAndDebounced() async throws {
+    func testNoteStartsEmptyAndIsDebounced() async throws {
         let model = VaultDetailViewModel(vaultId: "a", repository: makeRepository(), debounce: .milliseconds(30))
-        XCTAssertEqual(model.note, "Default a")
+        XCTAssertEqual(model.note, "")
         model.editNote("x")
         model.editNote("xy")
         XCTAssertEqual(persistence.saveCount, 0)
