@@ -36,7 +36,7 @@ struct MapCallout: View {
             .fixedSize()
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .background { Capsule().fill(.ultraThinMaterial).overlay { Capsule().fill(Theme.cardActive) } }
+            .floatingGlass(in: .capsule, interactive: false)
             .accessibilityHidden(true)
     }
 }

@@ -31,6 +31,18 @@ public final class VaultDetailViewModel {
         return "\(verb) will update completion stats to \(next)/\(repository.vaults.count)."
     }
 
+    // MARK: Heist briefing
+
+    public var briefingTitle: String { "HOW TO HIT \(vault?.name.uppercased() ?? "THE VAULT")" }
+    public var playbookSections: [PlaybookSection] { HeistPlaybook.sections }
+    public var heistSteps: [HeistStep] { vault?.heistPlan ?? [] }
+    public var expectedWanted: String { HeistPlaybook.expectedWanted }
+
+    public var briefingIntro: String {
+        guard let vault else { return HeistPlaybook.intro }
+        return "\(HeistPlaybook.intro) This target pays \(vault.payoutLong); expect SWAT in about \(vault.swatResponseSeconds)s."
+    }
+
     public func toggleRobbed() { repository.toggleRobbed(vaultId) }
     public func toggleBookmark() { repository.toggleBookmark(vaultId) }
 

@@ -25,7 +25,7 @@ struct VaultDetailView: View {
                             }
                         VaultLocationCard(vault: vault) { onShowOnMap(vault.id) }
                         payout(vault)
-                        HeistTimeline(steps: vault.heistPlan)
+                        HeistBriefingView(model: model, vault: vault)
                         notes
                         action
                     }
@@ -50,8 +50,7 @@ struct VaultDetailView: View {
                 .font(.headline)
                 .foregroundStyle(.white)
                 .frame(width: 44, height: 44)
-                .background(InterimStyle.card, in: .circle)
-                .overlay { Circle().strokeBorder(InterimStyle.border) }
+                .floatingGlass(in: .circle)
         }
         .accessibilityLabel("All Vaults")
     }
@@ -59,19 +58,20 @@ struct VaultDetailView: View {
     private func header(_ vault: Vault) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             // The name sits on the same line as the back arrow.
-            HStack(spacing: 12) {
+            GlassGroup(spacing: 12) { HStack(spacing: 12) {
                 backButton
                 Text(vault.name.uppercased())
-                    .font(.title2.bold()).tracking(1)
+                    .font(AppFont.display(.title2)).tracking(1)
                     .lineLimit(2).minimumScaleFactor(0.5)
-            }
-            Text(vault.region).font(.headline).foregroundStyle(.white)
+                Spacer(minLength: 0)
+            } }
+            Text(vault.region).font(AppFont.text(.headline, weight: .semibold)).foregroundStyle(.white)
         }
     }
 
     private func payout(_ vault: Vault) -> some View {
         section("ESTIMATED PAYOUT") {
-            Text(vault.payoutLong).font(.title2.monospaced().bold()).foregroundStyle(.white)
+            Text(vault.payoutLong).font(AppFont.mono(22, weight: .bold, relativeTo: .title2)).foregroundStyle(.white)
                 .minimumScaleFactor(0.6).lineLimit(1)
             Text(vault.lootType).foregroundStyle(InterimStyle.secondary)
         }
@@ -80,7 +80,7 @@ struct VaultDetailView: View {
     private var notes: some View {
         section("NOTES") {
             TextEditor(text: $noteDraft)
-                .font(.subheadline.monospaced())
+                .font(AppFont.mono(15, relativeTo: .subheadline))
                 .scrollContentBackground(.hidden)
                 .frame(minHeight: 120)
                 .onChange(of: noteDraft) { model.editNote(noteDraft) }
@@ -93,65 +93,21 @@ struct VaultDetailView: View {
             Button {
                 model.toggleRobbed()
             } label: {
-                Text(model.actionLabel).font(.headline).tracking(1.5)
+                Text(model.actionLabel).font(AppFont.display(.headline)).tracking(1.5)
                     .frame(maxWidth: .infinity, minHeight: 52)
                     .foregroundStyle(.white)
-                    .background(InterimStyle.card, in: .rect(cornerRadius: 16))
+                    .floatingGlass(in: .rect(cornerRadius: 16), tint: model.isRobbed ? nil : Theme.primaryPink.opacity(0.7))
             }
             .buttonStyle(.plain)
-            Text(model.actionCaption).font(.caption).foregroundStyle(InterimStyle.secondary)
+            Text(model.actionCaption).font(AppFont.text(.caption)).foregroundStyle(InterimStyle.secondary)
         }
     }
 
     private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.caption.bold()).tracking(1.5).foregroundStyle(InterimStyle.secondary)
+            Text(title).font(AppFont.text(.caption, weight: .bold)).tracking(1.5).foregroundStyle(InterimStyle.secondary)
             content()
         }
         .interimCard(border: .clear)
-    }
-}
-
-private struct HeistTimeline: View {
-    let steps: [HeistStep]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("HEIST EXECUTION PLAN").font(.caption.bold()).tracking(1.5).foregroundStyle(InterimStyle.secondary)
-            if steps.isEmpty {
-                Text("NO PLAN SCOPED // INTEL PENDING").font(.subheadline.monospaced()).foregroundStyle(InterimStyle.amber)
-            }
-            ForEach(steps) { step in
-                HStack(alignment: .top, spacing: 12) {
-                    VStack(spacing: 4) {
-                        Text("\(step.step)").font(.caption.monospaced().bold())
-                            .frame(width: 26, height: 26)
-                            .overlay { Circle().strokeBorder(InterimStyle.pink) }
-                        if step.id != steps.last?.id {
-                            Rectangle().fill(InterimStyle.pink.opacity(0.4)).frame(width: 1).frame(maxHeight: .infinity)
-                        }
-                    }
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(step.title).font(.headline)
-                        if let window = step.window { InterimBadge(text: window, color: InterimStyle.amber) }
-                        if let estimate = step.timeEst { InterimBadge(text: estimate, color: InterimStyle.amber) }
-                        if let tag = step.tag { InterimBadge(text: tag, color: color(step.tagColor)) }
-                        Text(step.description).font(.subheadline).foregroundStyle(InterimStyle.secondary)
-                    }
-                    .padding(.bottom, 8)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityElement(children: .combine)
-            }
-        }
-        .interimCard()
-    }
-
-    private func color(_ name: String?) -> Color {
-        switch name {
-        case "red": InterimStyle.red
-        case "cyan": InterimStyle.cyan
-        default: InterimStyle.amber
-        }
     }
 }

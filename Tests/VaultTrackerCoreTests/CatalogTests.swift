@@ -5,7 +5,7 @@ import XCTest
 final class CatalogTests: XCTestCase {
     func testBundledCatalogDecodes() throws {
         let catalog = try BundledCatalog.load()
-        XCTAssertEqual(catalog.version, 2)
+        XCTAssertEqual(catalog.version, 3)
         XCTAssertEqual(catalog.vaults.count, 8)
     }
 
@@ -13,10 +13,17 @@ final class CatalogTests: XCTestCase {
         let vault = try XCTUnwrap(BundledCatalog.load().vaults.first { $0.id == "vl-094" })
         XCTAssertEqual(vault.securityTier, .high)
         XCTAssertEqual(vault.priority, .alpha)
-        XCTAssertEqual(vault.heistPlan.map(\.step), [1, 2, 3, 4, 5])
+        XCTAssertEqual(vault.heistPlan.map(\.step), [1, 2, 3, 4, 5, 6])
         XCTAssertEqual(vault.heistPlan[0].window, "14:00 - 16:00")
         XCTAssertNil(vault.heistPlan[0].tag)
         XCTAssertEqual(vault.displayCode, "#VL-094")
+    }
+
+    func testEveryVaultHasAPlanWithOneWindow() throws {
+        for vault in try BundledCatalog.load().vaults {
+            XCTAssertEqual(vault.heistPlan.map(\.step), [1, 2, 3, 4, 5, 6], vault.id)
+            XCTAssertEqual(vault.heistPlan.compactMap(\.window).count, 1, vault.id)
+        }
     }
 
     func testTierNumbersAndLabels() {

@@ -28,7 +28,7 @@ Heist organizer for iOS platform for Grand Theft Auto VI.
 - **SwiftUI** + **Observation** (`@Observable`)
 - **Swift Concurrency** (async/await)
 - **SwiftPM**, two modules
-- **No external dependencies** (Space Grotesk and JetBrains Mono fonts, OFL)
+- **No external dependencies** (Bungee, Chakra Petch and JetBrains Mono fonts, OFL)
 
 ## Architecture
 

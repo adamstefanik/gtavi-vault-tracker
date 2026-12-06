@@ -22,13 +22,15 @@ struct RootView: View {
     }
 
     var body: some View {
-        TabView(selection: Binding(get: { shell.selectedTab }, set: { shell.select($0) })) {
-            tab(.vaults, showsTopBar: false) { VaultListView(model: listModel).navigationTitle("All Vaults") }
-            tab(.map) { MapScreen(model: mapModel).navigationTitle("Map") }
-            tab(.settings) { SettingsView(model: settingsModel).navigationTitle("Settings") }
-        }
-        .toolbar(.hidden, for: .tabBar)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        // Not a TabView: the system tab bar (and its swipe gesture) would show up behind ours.
+        // All tabs stay alive so scroll position and navigation survive tab switches.
+        VStack(spacing: 0) {
+            ZStack {
+            page(.vaults) { tab(.vaults, showsTopBar: false) { VaultListView(model: listModel).navigationTitle("All Vaults") } }
+            page(.map) { tab(.map) { MapScreen(model: mapModel).navigationTitle("Map") } }
+            page(.settings) { tab(.settings) { SettingsView(model: settingsModel).navigationTitle("Settings") } }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             VStack(spacing: 0) {
                 if let message = shell.saveErrorMessage {
                     SaveErrorBanner(message: message) { shell.dismissSaveError() }
@@ -38,8 +40,10 @@ struct RootView: View {
             }
             .animation(.smooth, value: shell.saveErrorMessage)
         }
+        .appBackground()
         .environment(repository)
         .preferredColorScheme(.dark)
+        .font(AppFont.text(.body))
         .task {
             repository.load()
             #if DEBUG
@@ -59,6 +63,7 @@ struct RootView: View {
     private func tab(_ tab: AppTab, showsTopBar: Bool = true, @ViewBuilder content: () -> some View) -> some View {
         NavigationStack(path: Binding(get: { paths[tab] ?? [] }, set: { paths[tab] = $0 })) {
             content()
+                .background { AppBackground() }
                 .safeAreaInset(edge: .top, spacing: 0) {
                     if showsTopBar { TopBar() }
                 }
@@ -72,6 +77,14 @@ struct RootView: View {
                     }
                 }
         }
-        .tag(tab)
+    }
+
+    /// Shows the tab only while it is selected; hidden tabs are not touchable or read by VoiceOver.
+    private func page(_ tab: AppTab, @ViewBuilder content: () -> some View) -> some View {
+        let isSelected = shell.selectedTab == tab
+        return content()
+            .opacity(isSelected ? 1 : 0)
+            .allowsHitTesting(isSelected)
+            .accessibilityHidden(!isSelected)
     }
 }

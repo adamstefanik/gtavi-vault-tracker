@@ -63,7 +63,7 @@ struct MapScreen: View {
             // The first layout pass can report a wrong size; focus again whenever the real size is known.
             .onChange(of: size) { focusSelection(side: side, size: size) }
         }
-        .background(Theme.surfaceDim)
+        .background(Theme.surfaceDim, ignoresSafeAreaEdges: [])
     }
 
     // MARK: Pins
@@ -118,7 +118,7 @@ struct MapScreen: View {
             .tracking(1.5)
             .foregroundStyle(Theme.textSecondary)
             .padding(.horizontal, 14).padding(.vertical, 8)
-            .glassCard(radius: 20, padding: 0)
+            .floatingGlass(in: .capsule, interactive: false)
             .fixedSize()
     }
 
@@ -139,10 +139,12 @@ struct MapScreen: View {
     // MARK: Overlays
 
     private func controls(side: Double) -> some View {
-        VStack(spacing: 8) {
-            controlButton("plus", label: "Zoom in") { model.zoomIn(side: side) }
-            controlButton("minus", label: "Zoom out") { model.zoomOut(side: side) }
-            controlButton("arrow.up.left.and.arrow.down.right", label: "Show whole map") { model.resetView() }
+        GlassGroup(spacing: 8) {
+            VStack(spacing: 8) {
+                controlButton("plus", label: "Zoom in") { model.zoomIn(side: side) }
+                controlButton("minus", label: "Zoom out") { model.zoomOut(side: side) }
+                controlButton("arrow.up.left.and.arrow.down.right", label: "Show whole map") { model.resetView() }
+            }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
@@ -155,11 +157,7 @@ struct MapScreen: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(isOn ? Theme.primaryPink : Theme.textPrimary)
                 .frame(width: 44, height: 44)
-                .background { RoundedRectangle(cornerRadius: Theme.Radius.small).fill(.ultraThinMaterial) }
-                .background(Theme.card, in: .rect(cornerRadius: Theme.Radius.small))
-                .overlay {
-                    RoundedRectangle(cornerRadius: Theme.Radius.small).strokeBorder(isOn ? Theme.primaryPink.opacity(0.6) : Theme.borderCard)
-                }
+                .floatingGlass(in: .rect(cornerRadius: Theme.Radius.small), tint: isOn ? Theme.primaryPink.opacity(0.5) : nil)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)

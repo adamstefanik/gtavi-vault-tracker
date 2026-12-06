@@ -29,7 +29,7 @@ struct InterimBadge: View {
 
     var body: some View {
         Text(text)
-            .font(.caption2.monospaced().bold())
+            .font(AppFont.mono(11, weight: .bold, relativeTo: .caption2))
             .foregroundStyle(color)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
