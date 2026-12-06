@@ -3,7 +3,6 @@ import VaultTrackerCore
 
 struct VaultDetailView: View {
     @State private var model: VaultDetailViewModel
-    @State private var isConfirmingUnmark = false
     @State private var noteDraft = ""
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
@@ -102,7 +101,7 @@ struct VaultDetailView: View {
     private var action: some View {
         VStack(spacing: 8) {
             Button {
-                if model.isRobbed { isConfirmingUnmark = true } else { model.toggleRobbed() }
+                model.toggleRobbed()
             } label: {
                 Text(model.actionLabel).font(.headline).tracking(1.5)
                     .frame(maxWidth: .infinity, minHeight: 52)
@@ -110,9 +109,6 @@ struct VaultDetailView: View {
                     .background(InterimStyle.card, in: .rect(cornerRadius: 16))
             }
             .buttonStyle(.plain)
-            .confirmationDialog("Unmark this vault?", isPresented: $isConfirmingUnmark, titleVisibility: .visible) {
-                Button("Unmark", role: .destructive) { model.toggleRobbed() }
-            }
             Text(model.actionCaption).font(.caption).foregroundStyle(InterimStyle.secondary)
         }
     }
