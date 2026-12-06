@@ -4,7 +4,9 @@ import VaultTrackerCore
 struct VaultDetailView: View {
     @State private var model: VaultDetailViewModel
     @State private var isConfirmingUnmark = false
+    @State private var noteDraft = ""
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     private let onShowOnMap: (String) -> Void
 
     init(vaultId: String, repository: VaultRepository, reminders: ReminderCenter? = nil,
@@ -25,6 +27,8 @@ struct VaultDetailView: View {
                         VaultLocationCard(vault: vault) { onShowOnMap(vault.id) }
                         payout(vault)
                         HeistTimeline(steps: vault.heistPlan)
+                        reminder
+                        notes
                         action
                     }
                     .padding(16)
@@ -37,6 +41,9 @@ struct VaultDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .navigationBar)
         .sensoryFeedback(.impact, trigger: model.isRobbed)
+        .onAppear { noteDraft = model.note }
+        .onDisappear { model.flushNote() }
+        .onChange(of: scenePhase) { if scenePhase != .active { model.flushNote() } }
     }
 
     private var backButton: some View {
@@ -59,6 +66,16 @@ struct VaultDetailView: View {
                 Text(vault.name.uppercased())
                     .font(.title2.bold()).tracking(1)
                     .lineLimit(2).minimumScaleFactor(0.5)
+                Spacer(minLength: 0)
+                ShareLink(item: model.briefing) {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .frame(width: 44, height: 44)
+                        .background(InterimStyle.card, in: .circle)
+                        .overlay { Circle().strokeBorder(InterimStyle.border) }
+                }
+                .accessibilityLabel("Share briefing")
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(vault.region).font(.headline).foregroundStyle(.white)
@@ -72,6 +89,36 @@ struct VaultDetailView: View {
             Text(vault.payoutLong).font(.title2.monospaced().bold()).foregroundStyle(.white)
                 .minimumScaleFactor(0.6).lineLimit(1)
             Text(vault.lootType).foregroundStyle(InterimStyle.secondary)
+        }
+    }
+
+    @ViewBuilder private var reminder: some View {
+        if model.showsReminder {
+            section("HEIST WINDOW REMINDER") {
+                Toggle(isOn: Binding(
+                    get: { model.isReminderOn },
+                    set: { on in Task { await model.setReminder(on) } }
+                )) {
+                    Text("Remind me before the window").font(.subheadline)
+                }
+                .tint(InterimStyle.pink)
+                .disabled(!model.isReminderAvailable)
+                Text(model.reminderCaption).font(.caption).foregroundStyle(InterimStyle.secondary)
+            }
+        }
+    }
+
+    private var notes: some View {
+        section("CREW INTEL SCRATCHPAD") {
+            TextEditor(text: $noteDraft)
+                .font(.subheadline.monospaced())
+                .scrollContentBackground(.hidden)
+                .frame(minHeight: 120)
+                .onChange(of: noteDraft) { model.editNote(noteDraft) }
+                .accessibilityLabel("Crew intel notes")
+            Text(model.noteStatus.rawValue)
+                .font(.caption2.monospaced())
+                .foregroundStyle(InterimStyle.secondary)
         }
     }
 
