@@ -11,6 +11,14 @@ final class VaultDetailViewModelTests: XCTestCase {
         return repository
     }
 
+    func testBriefingTexts() {
+        let model = VaultDetailViewModel(vaultId: "a", repository: makeRepository())
+        XCTAssertTrue(model.briefingTitle.hasPrefix("HOW TO HIT "))
+        XCTAssertTrue(model.briefingIntro.contains("$"))
+        XCTAssertEqual(model.playbookSections.count, 3)
+        XCTAssertTrue(model.heistSteps.isEmpty)
+    }
+
     func testNoteStartsEmptyAndIsDebounced() async throws {
         let model = VaultDetailViewModel(vaultId: "a", repository: makeRepository(), debounce: .milliseconds(30))
         XCTAssertEqual(model.note, "")

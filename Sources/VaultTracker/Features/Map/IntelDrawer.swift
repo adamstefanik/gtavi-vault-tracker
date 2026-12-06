@@ -22,7 +22,7 @@ struct IntelDrawer: View {
                 content
             }
         }
-        .glassCard(active: true, radius: 20, padding: 16)
+        .glassPanel(radius: 20, active: true, padding: 16)
         .contentShape(.rect)
         .gesture(
             DragGesture(minimumDistance: 20).onEnded { value in

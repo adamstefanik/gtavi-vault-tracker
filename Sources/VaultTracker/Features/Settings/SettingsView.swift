@@ -53,7 +53,7 @@ struct SettingsView: View {
             row("VERSION", AppInfo.versionLabel())
             row("AUTHORS", AppInfo.authors.joined(separator: "\n"))
             Text(AppInfo.disclaimer)
-                .font(AppFont.display(11, relativeTo: .caption))
+                .font(AppFont.text(11, relativeTo: .caption))
                 .foregroundStyle(Theme.textSecondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, alignment: .center)

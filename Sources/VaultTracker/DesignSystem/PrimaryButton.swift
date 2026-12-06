@@ -29,16 +29,31 @@ struct PrimaryButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         let shape = RoundedRectangle(cornerRadius: Theme.Radius.small)
-        configuration.label
+        let label = configuration.label
             .font(AppFont.display(15, weight: .bold, relativeTo: .headline))
             .textCase(.uppercase)
             .tracking(1.5)
             .foregroundStyle(foreground)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
-            .background(fill(pressed: configuration.isPressed), in: shape)
-            .overlay { shape.strokeBorder(border, lineWidth: 1) }
-            .opacity(configuration.isPressed ? 0.9 : 1)
+        if #available(iOS 26, *) {
+            label.glassEffect(.regular.tint(glassTint).interactive(), in: shape)
+        } else {
+            label
+                .background(fill(pressed: configuration.isPressed), in: shape)
+                .overlay { shape.strokeBorder(border, lineWidth: 1) }
+                .opacity(configuration.isPressed ? 0.9 : 1)
+        }
+    }
+
+    /// Tint of the glass on iOS 26.
+    private var glassTint: Color? {
+        switch style {
+        case .primary: Theme.primaryPink.opacity(0.85)
+        case .secondary: Theme.cyan.opacity(0.3)
+        case .neutral: nil
+        case .destructive: Theme.danger.opacity(0.3)
+        }
     }
 
     private var foreground: Color {

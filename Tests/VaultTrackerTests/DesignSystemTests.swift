@@ -46,8 +46,9 @@ final class DesignSystemTests: XCTestCase {
     }
 
     func testFontPostScriptNames() {
-        XCTAssertEqual(AppFont.postScriptName(.spaceGrotesk, weight: .bold), "SpaceGrotesk-Bold")
-        XCTAssertEqual(AppFont.postScriptName(.spaceGrotesk, weight: .semibold), "SpaceGrotesk-Medium")
+        XCTAssertEqual(AppFont.postScriptName(.bungee, weight: .bold), "Bungee-Regular")
+        XCTAssertEqual(AppFont.postScriptName(.chakraPetch, weight: .bold), "ChakraPetch-Bold")
+        XCTAssertEqual(AppFont.postScriptName(.chakraPetch, weight: .semibold), "ChakraPetch-SemiBold")
         XCTAssertEqual(AppFont.postScriptName(.jetBrainsMono, weight: .regular), "JetBrainsMono-Regular")
     }
 

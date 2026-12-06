@@ -38,7 +38,7 @@ struct DesignSystemPreview: View {
                 GlassCard(active: true) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Pacific Reserve").headingStyle(size: 18)
-                        Text("Vice City, Leonida").font(AppFont.display(15)).foregroundStyle(Theme.textSecondary)
+                        Text("Vice City, Leonida").font(AppFont.text(15)).foregroundStyle(Theme.textSecondary)
                         Text("$250,000 – $450,000").font(AppFont.mono(18, weight: .bold)).foregroundStyle(Theme.textGold)
                         HStack(spacing: 6) {
                             Badge(text: "HIGH SEC", color: Theme.securityHigh)

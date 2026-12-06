@@ -32,7 +32,7 @@ struct VaultListView: View {
                     LazyVStack(spacing: 12) {
                         if let banner = model.syncBanner {
                             Label(banner, systemImage: "wifi.slash")
-                                .font(.caption.monospaced().bold())
+                                .font(AppFont.mono(12, weight: .bold, relativeTo: .caption))
                                 .foregroundStyle(InterimStyle.amber)
                         }
                         IntroCard()
@@ -65,10 +65,10 @@ private struct IntroCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("BEST WAY TO MAKE MONEY")
-                .font(.headline)
+                .font(AppFont.display(.headline))
                 .foregroundStyle(InterimStyle.gold)
             Text("Vault robberies are best way to make money in the game.\n\nTo get access, progress through Yasmani's questline to Chapter 4. That unlocks his jobs for tracking a van, which then arrives to open the vault and deposits the cash inside.")
-                .font(.footnote)
+                .font(AppFont.text(.footnote))
                 .foregroundStyle(InterimStyle.secondary)
         }
         .interimCard()
@@ -82,9 +82,9 @@ private struct TrophyCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("MAXIMUM WITHDRAWAL").font(.headline)
+                    Text("MAXIMUM WITHDRAWAL").font(AppFont.display(.headline))
                     Text("Rob \(VaultListViewModel.trophyGoal) bank vaults and escape.")
-                        .font(.subheadline).foregroundStyle(InterimStyle.secondary)
+                        .font(AppFont.text(.subheadline)).foregroundStyle(InterimStyle.secondary)
                 }
                 Spacer(minLength: 8)
                 Image(systemName: model.isTrophyUnlocked ? "trophy.fill" : "trophy")
@@ -95,7 +95,7 @@ private struct TrophyCard: View {
             }
             ProgressView(value: model.trophyProgress).tint(InterimStyle.amber)
             Text(model.trophyCaption)
-                .font(.caption.monospaced())
+                .font(AppFont.mono(12, relativeTo: .caption))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
@@ -119,10 +119,10 @@ private struct VaultCard: View {
                             .resizable().scaledToFit()
                             .frame(width: 22, height: 22)
                             .accessibilityHidden(true)
-                        Text(vault.name).font(.headline).foregroundStyle(.white)
+                        Text(vault.name).font(AppFont.text(.headline, weight: .semibold)).foregroundStyle(.white)
                     }
-                    Text(vault.location).font(.subheadline).foregroundStyle(InterimStyle.secondary)
-                    Text(vault.payoutShort).font(.subheadline.monospaced().bold()).foregroundStyle(.white)
+                    Text(vault.location).font(AppFont.text(.subheadline)).foregroundStyle(InterimStyle.secondary)
+                    Text(vault.payoutShort).font(AppFont.mono(15, weight: .bold, relativeTo: .subheadline)).foregroundStyle(.white)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .multilineTextAlignment(.leading)

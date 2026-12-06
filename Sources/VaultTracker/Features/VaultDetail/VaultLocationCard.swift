@@ -26,10 +26,10 @@ struct VaultLocationCard: View {
             .clipShape(.rect(cornerRadius: 16))
             .overlay(alignment: .bottomTrailing) {
                 Label("VIEW ON MAP", systemImage: "arrow.up.right")
-                    .font(.caption2.monospaced().bold())
+                    .font(AppFont.mono(11, weight: .bold, relativeTo: .caption2))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 10).padding(.vertical, 6)
-                    .background(InterimStyle.card, in: .capsule)
+                    .floatingGlass(in: .capsule, interactive: false)
                     .padding(10)
             }
             .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(InterimStyle.border) }
