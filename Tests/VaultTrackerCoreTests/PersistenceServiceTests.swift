@@ -19,7 +19,6 @@ final class PersistenceServiceTests: XCTestCase {
         state.robbedAt = ["a": Date(timeIntervalSinceReferenceDate: 1)]
         state.bookmarkedIds = ["b"]
         state.intelNotes = ["a": "日本語 🔫"]
-        state.waypointId = "b"
         state.reminderIds = ["a"]
         try PersistenceService(directory: directory).saveUserState(state)
         XCTAssertEqual(PersistenceService(directory: directory).loadUserState(), state)
@@ -62,7 +61,6 @@ final class PersistenceServiceTests: XCTestCase {
     func testOlderFileWithMissingKeysIsReadable() throws {
         let state = try JSONDecoder().decode(UserState.self, from: Data(#"{"robbedIds":["a"]}"#.utf8))
         XCTAssertEqual(state.robbedIds, ["a"])
-        XCTAssertNil(state.waypointId)
         XCTAssertTrue(state.reminderIds.isEmpty)
     }
 }

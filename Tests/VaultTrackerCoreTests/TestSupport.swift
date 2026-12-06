@@ -20,13 +20,13 @@ final class MockPersistence: PersistenceServicing, @unchecked Sendable {
 func makeVault(_ id: String, tier: SecurityTier = .low, name: String? = nil, plan: [HeistStep] = []) -> Vault {
     Vault(id: id, contractNo: 1, name: name ?? "Vault \(id)", location: "Location \(id)", region: "Region",
           securityTier: tier, baseStatus: .readyForBreach, priority: .alpha, payoutMin: 100_000, payoutMax: 200_000,
-          swatResponseSeconds: 60, cctvCameras: 1, armoredGuards: 1, entryVector: "Roof", lootType: "Cash",
+          swatResponseSeconds: 60, cctvCameras: 1, armoredGuards: 1, entryVector: "Roof", backEntryPossible: nil, lootType: "Cash",
           getawayStrategy: "Boat", defaultIntelNote: "Default \(id)", coordinates: Coordinate(lat: 25, lng: -80),
           heistPlan: plan)
 }
 
 func makeCatalog(version: Int = 1, _ ids: [String]) -> Catalog {
-    Catalog(version: version, updatedAt: "2026-12-01", vaults: ids.map { makeVault($0) }, pois: [])
+    Catalog(version: version, updatedAt: "2026-12-01", vaults: ids.map { makeVault($0) })
 }
 
 @MainActor
@@ -81,7 +81,7 @@ final class MockNotificationService: NotificationServicing {
 func makeCatalogWithWindow(_ window: String? = "14:00 - 16:00") -> Catalog {
     let step = HeistStep(step: 1, title: "Follow the Cash Truck", window: window, timeEst: nil, tag: nil, tagColor: nil, description: "")
     return Catalog(version: 1, updatedAt: "2026-12-01",
-                   vaults: [makeVault("a", plan: [step]), makeVault("b")], pois: [])
+                   vaults: [makeVault("a", plan: [step]), makeVault("b")])
 }
 
 final class MockCatalogService: CatalogServicing, @unchecked Sendable {

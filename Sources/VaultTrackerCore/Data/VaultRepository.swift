@@ -86,10 +86,8 @@ public final class VaultRepository {
     // MARK: Reading
 
     public var vaults: [Vault] { catalog?.vaults ?? [] }
-    public var pois: [POI] { catalog?.pois ?? [] }
     /// State of vaults removed from the catalog stays stored but is not counted.
     public var robbedVaults: [Vault] { vaults.filter { userState.robbedIds.contains($0.id) } }
-    public var waypoint: Vault? { userState.waypointId.flatMap(vault) }
 
     public func vault(id: String) -> Vault? { vaults.first { $0.id == id } }
     public func isRobbed(_ id: String) -> Bool { userState.robbedIds.contains(id) }
@@ -126,11 +124,6 @@ public final class VaultRepository {
     public func updateNote(_ text: String, for id: String) {
         guard note(for: id) != text else { return }
         userState.intelNotes[id] = text
-        save()
-    }
-
-    public func setWaypoint(_ id: String?) {
-        userState.waypointId = id
         save()
     }
 

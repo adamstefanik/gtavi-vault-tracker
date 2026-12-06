@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Glass panel: translucent fill over `.ultraThinMaterial`, 1 px border, no shadows.
+/// Panel: dark translucent fill so the app background shows through, 1 px border, no shadows.
 struct GlassCardModifier: ViewModifier {
     var active = false
     var radius: CGFloat = Theme.Radius.large
@@ -12,10 +12,7 @@ struct GlassCardModifier: ViewModifier {
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
-                ZStack {
-                    shape.fill(.ultraThinMaterial)
-                    shape.fill(active ? Theme.cardActive : Theme.card)
-                }
+                shape.fill(active ? Theme.cardActive : Theme.card)
             }
             .overlay { shape.strokeBorder(active ? Theme.borderSubtle : Theme.borderCard, lineWidth: 1) }
     }

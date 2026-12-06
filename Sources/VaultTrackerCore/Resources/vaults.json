@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "updatedAt": "2026-11-30T00:00:00Z",
   "vaults": [
     {
@@ -7,7 +7,7 @@
       "contractNo": 4,
       "name": "Pacific Reserve",
       "location": "Port Gelhorn Docks & Industrial Wharf",
-      "region": "Port Gelhorn // Sector 4",
+      "region": "Port Gelhorn",
       "securityTier": "HIGH SEC",
       "baseStatus": "READY FOR BREACH",
       "priority": "ALPHA",
@@ -15,12 +15,13 @@
       "payoutMax": 450000,
       "swatResponseSeconds": 90,
       "entryVector": "Rooftop AC Vent",
+      "backEntryPossible": null,
       "lootType": "Bearer Bonds & Gold Bullion",
       "cctvCameras": 6,
       "armoredGuards": 4,
       "coordinates": {
-        "lat": 24.55,
-        "lng": -81.78
+        "lat": 25.792,
+        "lng": -80.084
       },
       "heistPlan": [
         {
@@ -71,12 +72,13 @@
       "payoutMax": 320000,
       "swatResponseSeconds": 75,
       "entryVector": "Subterranean Subway Grate",
+      "backEntryPossible": null,
       "lootType": "Unmarked Bills",
       "cctvCameras": 8,
       "armoredGuards": 5,
       "coordinates": {
-        "lat": 25.77,
-        "lng": -80.19
+        "lat": 25.854,
+        "lng": -79.859
       },
       "heistPlan": [],
       "getawayStrategy": "Motorbike through pedestrian subway tunnels.",
@@ -95,12 +97,13 @@
       "payoutMax": 110000,
       "swatResponseSeconds": 120,
       "entryVector": "Rear Alley Fire Door",
+      "backEntryPossible": null,
       "lootType": "Cash Drawers & Safety Boxes",
       "cctvCameras": 3,
       "armoredGuards": 1,
       "coordinates": {
-        "lat": 25.76,
-        "lng": -80.13
+        "lat": 25.888,
+        "lng": -79.311
       },
       "heistPlan": [],
       "getawayStrategy": "Jetski waiting at adjacent South Beach marina.",
@@ -119,12 +122,13 @@
       "payoutMax": 125000,
       "swatResponseSeconds": 150,
       "entryVector": "Drive-thru Teller Window",
+      "backEntryPossible": null,
       "lootType": "Local Business Deposits",
       "cctvCameras": 2,
       "armoredGuards": 1,
       "coordinates": {
-        "lat": 24.62,
-        "lng": -81.35
+        "lat": 25.657,
+        "lng": -79.922
       },
       "heistPlan": [],
       "getawayStrategy": "Highway runner towards swamp marshes.",
@@ -135,7 +139,7 @@
       "contractNo": 5,
       "name": "Union Depository - Little Haiti",
       "location": "Bayshore Industrial",
-      "region": "Little Haiti // Sector 2",
+      "region": "Little Haiti",
       "securityTier": "HIGH SEC",
       "baseStatus": "PRIME TARGET",
       "priority": "ALPHA",
@@ -143,12 +147,13 @@
       "payoutMax": 520000,
       "swatResponseSeconds": 60,
       "entryVector": "Service Elevator Shaft",
+      "backEntryPossible": null,
       "lootType": "State Reserve Bars",
       "cctvCameras": 12,
       "armoredGuards": 6,
       "coordinates": {
-        "lat": 25.81,
-        "lng": -80.2
+        "lat": 25.825,
+        "lng": -79.83
       },
       "heistPlan": [],
       "getawayStrategy": "Helicopter extraction from rooftop antenna pad.",
@@ -167,12 +172,13 @@
       "payoutMax": 190000,
       "swatResponseSeconds": 100,
       "entryVector": "Moat Drainage Pipe",
+      "backEntryPossible": null,
       "lootType": "Luxury Yacht Escrow",
       "cctvCameras": 4,
       "armoredGuards": 2,
       "coordinates": {
-        "lat": 25.78,
-        "lng": -80.17
+        "lat": 25.975,
+        "lng": -79.34
       },
       "heistPlan": [],
       "getawayStrategy": "Speedboat across the bay towards docks.",
@@ -191,12 +197,13 @@
       "payoutMax": 240000,
       "swatResponseSeconds": 110,
       "entryVector": "Roof Skylight",
+      "backEntryPossible": null,
       "lootType": "Commercial Cash Bonds",
       "cctvCameras": 4,
       "armoredGuards": 3,
       "coordinates": {
-        "lat": 26.05,
-        "lng": -80.35
+        "lat": 25.905,
+        "lng": -79.294
       },
       "heistPlan": [],
       "getawayStrategy": "Off-road dirt bikes into sugarcane fields.",
@@ -215,90 +222,17 @@
       "payoutMax": 210000,
       "swatResponseSeconds": 95,
       "entryVector": "Basement Parking Gate",
+      "backEntryPossible": null,
       "lootType": "Casino Chip Reserves",
       "cctvCameras": 5,
       "armoredGuards": 2,
       "coordinates": {
-        "lat": 25.86,
-        "lng": -80.12
+        "lat": 26.099,
+        "lng": -79.28
       },
       "heistPlan": [],
       "getawayStrategy": "Muscle car straight down interstate highway.",
       "defaultIntelNote": "Guard shift changes at midnight sharp."
-    }
-  ],
-  "pois": [
-    {
-      "id": "poi-s01",
-      "name": "Wharf Office Safe",
-      "type": "safe",
-      "coordinates": {
-        "lat": 24.58,
-        "lng": -81.7
-      }
-    },
-    {
-      "id": "poi-s02",
-      "name": "Pawn Shop Back Room",
-      "type": "safe",
-      "coordinates": {
-        "lat": 25.79,
-        "lng": -80.22
-      }
-    },
-    {
-      "id": "poi-s03",
-      "name": "Marina Club Safe",
-      "type": "safe",
-      "coordinates": {
-        "lat": 25.74,
-        "lng": -80.14
-      }
-    },
-    {
-      "id": "poi-s04",
-      "name": "Sugar Mill Lockbox",
-      "type": "safe",
-      "coordinates": {
-        "lat": 26.01,
-        "lng": -80.4
-      }
-    },
-    {
-      "id": "poi-a01",
-      "name": "Ocean Drive ATM",
-      "type": "atm",
-      "coordinates": {
-        "lat": 25.77,
-        "lng": -80.13
-      }
-    },
-    {
-      "id": "poi-a02",
-      "name": "Downtown Plaza ATM",
-      "type": "atm",
-      "coordinates": {
-        "lat": 25.76,
-        "lng": -80.19
-      }
-    },
-    {
-      "id": "poi-a03",
-      "name": "Keys Gas Station ATM",
-      "type": "atm",
-      "coordinates": {
-        "lat": 24.66,
-        "lng": -81.3
-      }
-    },
-    {
-      "id": "poi-a04",
-      "name": "Vice Shores Mall ATM",
-      "type": "atm",
-      "coordinates": {
-        "lat": 25.88,
-        "lng": -80.13
-      }
     }
   ]
 }

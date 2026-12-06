@@ -27,7 +27,7 @@ extension View {
 }
 
 #Preview {
-    Text("VAULT TRACKER VI")
+    Text("VAULT TRACKER")
         .headingStyle()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .appBackground()

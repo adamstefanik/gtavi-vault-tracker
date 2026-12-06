@@ -25,6 +25,17 @@ public struct GeoBounds: Equatable, Sendable {
         self.maxLng = maxLng
     }
 
+    /// The Leonida map image. The catalog uses its own frame for it: longitude -82...-79 across the
+    /// image width and latitude 28...24 from top to bottom. The image is 3564 x 4992 and sits centered in
+    /// the square map, so the box is wider than 3 degrees by the inverse of the image aspect.
+    /// Width divided by height of the Leonida map image.
+    public static let imageAspect = 3564.0 / 4992.0
+
+    public static let leonida: GeoBounds = {
+        let halfSpan = 3.0 / imageAspect / 2
+        return GeoBounds(minLat: 24, maxLat: 28, minLng: -80.5 - halfSpan, maxLng: -80.5 + halfSpan)
+    }()
+
     /// Smallest box around the coordinates, grown by `padding` (a fraction of each span) on every side.
     public static func enclosing(_ coordinates: [Coordinate], padding: Double = 0.12) -> GeoBounds {
         guard let first = coordinates.first else {
@@ -57,8 +68,6 @@ public struct MapCamera: Equatable, Sendable {
     public static let maxZoom = 10.0
     /// Factor of the + and − buttons.
     public static let buttonStep = 1.5
-    /// Zoom used when recentering on a target.
-    public static let focusZoom = 4.0
 
     public var zoom: Double
     public var offsetX: Double

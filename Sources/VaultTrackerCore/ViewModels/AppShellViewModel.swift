@@ -23,17 +23,14 @@ public enum AppTab: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// State of the app shell: selected tab and the top bar search.
+/// State of the app shell: selected tab and save error banner.
 @MainActor @Observable
 public final class AppShellViewModel {
     public private(set) var selectedTab: AppTab = .vaults
-    public private(set) var isSearching = false
 
-    private let listModel: VaultListViewModel
     private let repository: VaultRepository?
 
-    public init(listModel: VaultListViewModel, repository: VaultRepository? = nil) {
-        self.listModel = listModel
+    public init(repository: VaultRepository? = nil) {
         self.repository = repository
     }
 
@@ -44,22 +41,5 @@ public final class AppShellViewModel {
 
     public func select(_ tab: AppTab) {
         selectedTab = tab
-        // Search filters the vault list, so it only makes sense on that tab.
-        if tab != .vaults { closeSearch() }
-    }
-
-    /// Opens the search field on the Vaults tab, or closes it and clears the query.
-    public func toggleSearch() {
-        if isSearching {
-            closeSearch()
-        } else {
-            selectedTab = .vaults
-            isSearching = true
-        }
-    }
-
-    public func closeSearch() {
-        isSearching = false
-        listModel.searchText = ""
     }
 }

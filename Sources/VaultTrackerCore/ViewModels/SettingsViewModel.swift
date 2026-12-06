@@ -5,7 +5,6 @@ import Observation
 public final class SettingsViewModel {
     public static let testReminderDelay = 10.0
 
-    public private(set) var locationPermission: LocationPermission
     /// Shown under the notifications switch after a failed attempt to switch it on.
     public private(set) var notificationHint: String?
     /// Result of the debug test reminder.
@@ -13,13 +12,10 @@ public final class SettingsViewModel {
 
     private let repository: VaultRepository
     private let reminders: ReminderCenter
-    private let location: any LocationServicing
 
-    public init(repository: VaultRepository, reminders: ReminderCenter, location: any LocationServicing) {
+    public init(repository: VaultRepository, reminders: ReminderCenter) {
         self.repository = repository
         self.reminders = reminders
-        self.location = location
-        locationPermission = location.permission
     }
 
     // MARK: Sync
@@ -55,7 +51,7 @@ public final class SettingsViewModel {
         await reminders.syncSchedule()
     }
 
-    // MARK: Notifications and GPS
+    // MARK: Notifications
 
     public var notificationsEnabled: Bool { reminders.isEnabled }
 
@@ -74,20 +70,9 @@ public final class SettingsViewModel {
         notificationHint = on && !changed ? "Notifications are blocked. Allow them in system settings." : nil
     }
 
-    public var gpsStatus: String {
-        switch locationPermission {
-        case .granted: "ALLOWED"
-        case .denied: "BLOCKED // GPS OFFLINE"
-        case .notDetermined: "NOT ASKED YET"
-        }
-    }
-
-    public var locationBlocked: Bool { locationPermission == .denied }
-
-    /// Reads the permissions again, e.g. when the app returns from the system settings.
+    /// Reads the permission again, e.g. when the app returns from the system settings.
     public func refresh() async {
         await reminders.refreshPermission()
-        locationPermission = location.permission
     }
 
     public func sendTestReminder() async {

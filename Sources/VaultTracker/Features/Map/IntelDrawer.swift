@@ -1,7 +1,7 @@
 import SwiftUI
 import VaultTrackerCore
 
-/// Bottom panel for the selected vault: key facts, "PLAN ROUTE & BREACH" (opens the detail) and "Waypoint".
+/// Bottom panel for the selected vault: name, region and key facts.
 struct IntelDrawer: View {
     let vault: Vault
     let model: MapViewModel
@@ -12,11 +12,16 @@ struct IntelDrawer: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        ViewThatFits(in: .vertical) {
-            content
-            ScrollView { content }.scrollBounceBehavior(.basedOnSize)
+        // Sized to its content; only the largest text sizes scroll, so the panel never grows past `maxHeight`.
+        Group {
+            if typeSize.isAccessibilitySize {
+                ScrollView { content }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .frame(maxHeight: maxHeight)
+            } else {
+                content
+            }
         }
-        .frame(maxHeight: maxHeight)
         .glassCard(active: true, radius: 20, padding: 16)
         .contentShape(.rect)
         .gesture(
@@ -37,11 +42,6 @@ struct IntelDrawer: View {
                 .padding(.bottom, 2)
                 .accessibilityHidden(true)
 
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 6) { badges }
-                VStack(alignment: .leading, spacing: 6) { badges }
-            }
-
             VStack(alignment: .leading, spacing: 2) {
                 Text(vault.name).headingStyle(size: 20, tracking: 1.5, relativeTo: .title3)
                 Text(vault.region)
@@ -50,25 +50,7 @@ struct IntelDrawer: View {
             }
 
             specs
-
-            VStack(spacing: 8) {
-                NavigationLink(value: vault.id) { Text("Plan route & breach →") }
-                    .buttonStyle(PrimaryButtonStyle(style: .primary))
-                PrimaryButton(
-                    title: model.isWaypoint(vault) ? "Waypoint set" : "Waypoint",
-                    systemImage: model.isWaypoint(vault) ? "checkmark.circle.fill" : "scope",
-                    style: .secondary
-                ) { model.toggleWaypoint(vault) }
-                .accessibilityHint(model.isWaypoint(vault) ? "Clears the active target" : "Sets this vault as the active target")
-            }
         }
-    }
-
-    @ViewBuilder private var badges: some View {
-        Badge(text: vault.securityTier.rawValue, color: vault.securityTier.color)
-        Badge(text: vault.securityTier.shortLabel, color: Theme.amber)
-        Badge(text: vault.displayCode, color: Theme.textSecondary)
-        if model.isRobbed(vault) { Badge(text: "ROBBED", color: Theme.statusRobbed) }
     }
 
     /// Two columns normally, one column at accessibility text sizes.
@@ -76,19 +58,17 @@ struct IntelDrawer: View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 10) {
                 spec("PAYOUT", vault.payoutShort, color: Theme.textGold)
-                spec("LOOT", vault.lootType)
                 spec("SWAT RESPONSE", model.swatLabel(for: vault))
-                spec("ENTRY", vault.entryVector)
+                spec("ENTRY FROM BACK", vault.backEntryLabel)
             }
         } else {
             Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 10) {
                 GridRow {
                     spec("PAYOUT", vault.payoutShort, color: Theme.textGold)
-                    spec("LOOT", vault.lootType)
+                    spec("SWAT RESPONSE", model.swatLabel(for: vault))
                 }
                 GridRow {
-                    spec("SWAT RESPONSE", model.swatLabel(for: vault))
-                    spec("ENTRY", vault.entryVector)
+                    spec("ENTRY FROM BACK", vault.backEntryLabel)
                 }
             }
         }
@@ -100,6 +80,7 @@ struct IntelDrawer: View {
                 .font(AppFont.mono(10, weight: .bold, relativeTo: .caption2))
                 .tracking(1)
                 .foregroundStyle(Theme.textMuted)
+                .fixedSize(horizontal: false, vertical: true)
             Text(value)
                 .font(AppFont.mono(13, weight: .bold, relativeTo: .footnote))
                 .foregroundStyle(color)

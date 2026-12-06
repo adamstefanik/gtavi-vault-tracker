@@ -1,8 +1,7 @@
 import SwiftUI
 import VaultTrackerCore
 
-/// Map tab: pan and pinch zoom, +/− buttons, layer toggle, recenter, search with filter pills,
-/// and the intel drawer for the selected vault.
+/// Map tab: pan and pinch zoom, +/− buttons and the intel drawer for the selected vault.
 struct MapScreen: View {
     let model: MapViewModel
     @GestureState private var pinch: CGFloat = 1
@@ -26,23 +25,31 @@ struct MapScreen: View {
     private var map: some View {
         GeometryReader { proxy in
             let size = proxy.size
-            let side = Double(min(size.width, size.height))
+            // The whole island fits the screen at zoom 1: the image is taller than wide, so it fits the
+            // height on a tall view and the width on a narrow one.
+            let side = Double(min(size.height, size.width / GeoBounds.imageAspect))
             // Live camera while a gesture is in progress; committed to the model when it ends.
             let camera = model.camera
                 .zoomed(by: pinch, side: side)
                 .panned(dx: drag.width, dy: drag.height, side: side)
 
             ZStack {
-                MapBackdrop(camera: camera, side: side, bounds: model.bounds)
+                MapBackdrop(camera: camera, side: side)
                     .contentShape(.rect)
                     .onTapGesture { select(nil) }
                 pins(camera: camera, side: side, size: size)
-                if model.visiblePins.isEmpty { emptyState }
+                if model.pins.isEmpty { emptyState }
             }
             .clipped()
             .gesture(panGesture(side: side))
             .simultaneousGesture(zoomGesture(side: side))
-            .overlay(alignment: .top) { searchAndFilters(side: side) }
+            .overlay(alignment: .bottomLeading) {
+                // The drawer takes the bottom of the screen, so the buttons give way while it is open.
+                if model.selectedVault == nil {
+                    controls(side: side)
+                        .padding(16)
+                }
+            }
             .overlay(alignment: .bottom) {
                 if let vault = model.selectedVault {
                     IntelDrawer(vault: vault, model: model, maxHeight: size.height * 0.62) { select(nil) }
@@ -52,10 +59,11 @@ struct MapScreen: View {
             }
             .animation(reduceMotion ? nil : .smooth, value: model.selectedId)
             .onChange(of: model.selectedId, initial: true) { focusSelection(side: side, size: size) }
-            // The first layout pass can report a zero size; focus again once the real size is known.
-            .onChange(of: side) { old, _ in if old <= 0 { focusSelection(side: side, size: size) } }
+            .onChange(of: model.focusRequest) { focusSelection(side: side, size: size) }
+            // The first layout pass can report a wrong size; focus again whenever the real size is known.
+            .onChange(of: size) { focusSelection(side: side, size: size) }
         }
-        .background(Theme.mapOcean)
+        .background(Theme.surfaceDim)
     }
 
     // MARK: Pins
@@ -63,7 +71,7 @@ struct MapScreen: View {
     private func pins(camera: MapCamera, side: Double, size: CGSize) -> some View {
         let selectedId = model.selectedId
         // The selected pin is drawn last so it is never covered.
-        let pins = model.visiblePins.sorted { ($0.id == selectedId ? 1 : 0) < ($1.id == selectedId ? 1 : 0) }
+        let pins = model.pins.sorted { ($0.id == selectedId ? 1 : 0) < ($1.id == selectedId ? 1 : 0) }
         return ForEach(pins) { pin in
             let p = camera.screenPoint(for: pin.point, side: side, canvasWidth: size.width, canvasHeight: size.height)
             let position = CGPoint(x: p.x, y: p.y)
@@ -91,7 +99,7 @@ struct MapScreen: View {
     /// so its pin is kept above it.
     private func focusSelection(side: Double, size: CGSize) {
         guard side > 0, model.selectedId != nil else { return }
-        let shift = model.selectedVault == nil ? 0 : size.height * 0.14
+        let shift = model.selectedVault == nil ? 0 : size.height * 0.05
         animate { model.focusSelection(side: side, verticalShift: shift) }
     }
 
@@ -130,59 +138,13 @@ struct MapScreen: View {
 
     // MARK: Overlays
 
-    private func searchAndFilters(side: Double) -> some View {
-        @Bindable var model = model
-        return VStack(spacing: 8) {
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").foregroundStyle(Theme.textMuted).accessibilityHidden(true)
-                TextField("Search vaults and safes", text: $model.searchText)
-                    .font(AppFont.mono(14, relativeTo: .body))
-                    .foregroundStyle(Theme.textPrimary)
-                    .submitLabel(.search)
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.never)
-                if !model.searchText.isEmpty {
-                    Button { model.searchText = "" } label: {
-                        Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.textMuted)
-                            .frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel("Clear search")
-                }
-            }
-            .padding(.leading, 12)
-            .padding(.trailing, model.searchText.isEmpty ? 12 : 0)
-            .frame(minHeight: 44)
-            .background { RoundedRectangle(cornerRadius: Theme.Radius.small).fill(.ultraThinMaterial) }
-            .background(Theme.card, in: .rect(cornerRadius: Theme.Radius.small))
-            .overlay { RoundedRectangle(cornerRadius: Theme.Radius.small).strokeBorder(Theme.borderCard) }
-
-            ScrollView(.horizontal) {
-                HStack(spacing: 8) {
-                    ForEach(MapFilter.allCases) { filter in
-                        Pill(title: filter.rawValue, count: model.count(for: filter), isSelected: model.filter == filter) {
-                            model.filter = filter
-                        }
-                    }
-                }
-            }
-            .scrollIndicators(.hidden)
-
-            controls(side: side)
-        }
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-    }
-
     private func controls(side: Double) -> some View {
-        HStack(spacing: 8) {
-            Spacer()
+        VStack(spacing: 8) {
             controlButton("plus", label: "Zoom in") { model.zoomIn(side: side) }
             controlButton("minus", label: "Zoom out") { model.zoomOut(side: side) }
-            controlButton("square.stack.3d.up", label: model.showPOIs ? "Hide safes and ATMs" : "Show safes and ATMs",
-                          isOn: model.showPOIs) { model.showPOIs.toggle() }
-            controlButton("scope", label: "Recenter on active target") { model.recenter(side: side) }
+            controlButton("arrow.up.left.and.arrow.down.right", label: "Show whole map") { model.resetView() }
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private func controlButton(_ systemImage: String, label: String, isOn: Bool = false, action: @escaping () -> Void) -> some View {

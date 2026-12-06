@@ -20,9 +20,9 @@ final class DesignSystemTests: XCTestCase {
     }
 
     func testTranslucentTokensKeepOpacity() {
-        XCTAssertEqual(rgba(Theme.overlay).a, 0.80, accuracy: 0.01)
-        XCTAssertEqual(rgba(Theme.card).a, 0.75, accuracy: 0.01)
-        XCTAssertEqual(rgba(Theme.cardActive).a, 0.85, accuracy: 0.01)
+        XCTAssertEqual(rgba(Theme.overlay).a, 0.55, accuracy: 0.01)
+        XCTAssertEqual(rgba(Theme.card).a, 0.50, accuracy: 0.01)
+        XCTAssertEqual(rgba(Theme.cardActive).a, 0.65, accuracy: 0.01)
     }
 
     func testTagColorMappingFallsBackToCyan() {

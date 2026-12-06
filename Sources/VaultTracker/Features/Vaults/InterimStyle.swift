@@ -3,7 +3,7 @@ import SwiftUI
 /// Interim subset of the palette. To be replaced with `Theme` and `GlassCard`.
 enum InterimStyle {
     static let surface = Color(red: 15 / 255, green: 19 / 255, blue: 30 / 255)
-    static let card = Color(red: 23 / 255, green: 27 / 255, blue: 39 / 255).opacity(0.75)
+    static let card = Color(red: 5 / 255, green: 7 / 255, blue: 13 / 255).opacity(0.50)
     static let border = Color.white.opacity(0.08)
     static let pink = Color(red: 1, green: 46 / 255, blue: 136 / 255)
     static let cyan = Color(red: 0, green: 240 / 255, blue: 1)
@@ -15,11 +15,11 @@ enum InterimStyle {
 }
 
 extension View {
-    func interimCard() -> some View {
+    func interimCard(border: Color = InterimStyle.border) -> some View {
         padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(InterimStyle.card, in: .rect(cornerRadius: 16))
-            .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(InterimStyle.border) }
+            .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(border) }
     }
 }
 

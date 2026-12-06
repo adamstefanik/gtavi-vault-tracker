@@ -15,8 +15,8 @@ struct DesignSystemPreview: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("Vault Tracker VI").headingStyle(size: 28, tracking: 3, relativeTo: .largeTitle)
-                Text("GTA VI // LEONIDA STATE")
+                Text("Vault Tracker").headingStyle(size: 28, tracking: 3, relativeTo: .largeTitle)
+                Text("GRAND THEFT AUTO VI")
                     .font(AppFont.mono(12, relativeTo: .caption))
                     .foregroundStyle(Theme.textSecondary)
 

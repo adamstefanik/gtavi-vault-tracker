@@ -3,7 +3,7 @@ import SwiftUI
 /// Full-width call to action, e.g. "MARK AS ROBBED".
 struct PrimaryButton: View {
     enum Style {
-        case primary, secondary, destructive
+        case primary, secondary, neutral, destructive
     }
 
     let title: String
@@ -45,6 +45,7 @@ struct PrimaryButtonStyle: ButtonStyle {
         switch style {
         case .primary: Theme.textPrimary
         case .secondary: Theme.cyan
+        case .neutral: Theme.textPrimary
         case .destructive: Theme.danger
         }
     }
@@ -53,6 +54,7 @@ struct PrimaryButtonStyle: ButtonStyle {
         switch style {
         case .primary: Theme.primaryPink
         case .secondary: Theme.cyan.opacity(0.5)
+        case .neutral: Theme.textPrimary.opacity(0.5)
         case .destructive: Theme.danger.opacity(0.6)
         }
     }
@@ -60,7 +62,7 @@ struct PrimaryButtonStyle: ButtonStyle {
     private func fill(pressed: Bool) -> Color {
         switch style {
         case .primary: pressed ? Theme.primaryHover : Theme.primaryPink
-        case .secondary, .destructive: Theme.card
+        case .secondary, .neutral, .destructive: Theme.card
         }
     }
 }
