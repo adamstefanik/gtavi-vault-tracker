@@ -40,12 +40,11 @@ final class VaultDetailViewModelTests: XCTestCase {
         XCTAssertEqual(VaultDetailViewModel(vaultId: "a", repository: repository).note, "new")
     }
 
-    func testCaptionAndStatusFollowState() {
+    func testCaptionAndActionFollowState() {
         let repository = makeRepository()
         repository.toggleRobbed("b")
         let model = VaultDetailViewModel(vaultId: "a", repository: repository)
         XCTAssertEqual(model.actionCaption, "Marking will update completion stats to 2/3.")
-        XCTAssertEqual(model.statusLabel, "STATUS: TARGET UNROBBED")
         model.toggleRobbed()
         XCTAssertEqual(model.actionCaption, "Unmarking will update completion stats to 1/3.")
         XCTAssertEqual(model.actionLabel, "UNMARK")

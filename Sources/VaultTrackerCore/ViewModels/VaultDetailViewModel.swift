@@ -30,7 +30,6 @@ public final class VaultDetailViewModel {
     public var vault: Vault? { repository.vault(id: vaultId) }
     public var isRobbed: Bool { repository.isRobbed(vaultId) }
     public var isBookmarked: Bool { repository.isBookmarked(vaultId) }
-    public var statusLabel: String { "STATUS: TARGET \(isRobbed ? "ROBBED" : "UNROBBED")" }
     public var actionLabel: String { isRobbed ? "UNMARK" : "MARK AS ROBBED" }
 
     public var actionCaption: String {

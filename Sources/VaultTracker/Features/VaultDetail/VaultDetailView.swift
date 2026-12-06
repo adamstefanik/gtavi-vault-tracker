@@ -4,9 +4,12 @@ import VaultTrackerCore
 struct VaultDetailView: View {
     @State private var model: VaultDetailViewModel
     @State private var isConfirmingUnmark = false
-    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dismiss) private var dismiss
+    private let onShowOnMap: (String) -> Void
 
-    init(vaultId: String, repository: VaultRepository, reminders: ReminderCenter? = nil) {
+    init(vaultId: String, repository: VaultRepository, reminders: ReminderCenter? = nil,
+         onShowOnMap: @escaping (String) -> Void = { _ in }) {
+        self.onShowOnMap = onShowOnMap
         _model = State(initialValue: VaultDetailViewModel(vaultId: vaultId, repository: repository, reminders: reminders))
     }
 
@@ -16,95 +19,59 @@ struct VaultDetailView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         header(vault)
+                            .scrollTransition(.interactive) { content, phase in
+                                content.opacity(1 + min(0, phase.value))
+                            }
+                        VaultLocationCard(vault: vault) { onShowOnMap(vault.id) }
                         payout(vault)
                         HeistTimeline(steps: vault.heistPlan)
-                        ReminderSection(model: model)
-                        section("GETAWAY STRATEGY") { Text(vault.getawayStrategy) }
-                        scratchpad
                         action
                     }
                     .padding(16)
                 }
-                .scrollDismissesKeyboard(.interactively)
             } else {
                 ContentUnavailableView("Target no longer in the catalog", systemImage: "lock.slash")
             }
         }
         .appBackground()
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { toolbar }
+        .toolbar(.hidden, for: .navigationBar)
         .sensoryFeedback(.impact, trigger: model.isRobbed)
-        .onDisappear { model.flushNote() }
-        .onChange(of: scenePhase) { _, phase in
-            if phase != .active { model.flushNote() }
-        }
     }
 
-    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        if let vault = model.vault {
-            ToolbarItem(placement: .principal) {
-                VStack {
-                    Text("VAULT DETAILS").font(.caption.bold())
-                    Text("SECURE TERMINAL // #\(vault.contractNo)")
-                        .font(.caption2.monospaced()).foregroundStyle(InterimStyle.secondary)
-                }
-            }
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button { model.toggleBookmark() } label: {
-                    Image(systemName: model.isBookmarked ? "bookmark.fill" : "bookmark")
-                }
-                .accessibilityLabel(model.isBookmarked ? "Remove bookmark" : "Bookmark")
-                ShareLink(item: model.briefing)
-            }
+    private var backButton: some View {
+        Button { dismiss() } label: {
+            Image(systemName: "chevron.left")
+                .font(.headline)
+                .foregroundStyle(.white)
+                .frame(width: 44, height: 44)
+                .background(InterimStyle.card, in: .circle)
+                .overlay { Circle().strokeBorder(InterimStyle.border) }
         }
+        .accessibilityLabel("All Vaults")
     }
 
     private func header(_ vault: Vault) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            ViewThatFits {
-                HStack { statusBadges(vault) }
-                VStack(alignment: .leading) { statusBadges(vault) }
+            // The name sits on the same line as the back arrow.
+            HStack(spacing: 12) {
+                backButton
+                Text(vault.name.uppercased())
+                    .font(.title2.bold()).tracking(1)
+                    .lineLimit(2).minimumScaleFactor(0.5)
             }
-            Text(vault.name.uppercased()).font(.largeTitle.bold()).tracking(1.5)
-            Label(vault.location, systemImage: "mappin").foregroundStyle(InterimStyle.secondary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(vault.region).font(.headline).foregroundStyle(.white)
+                Text(vault.location).foregroundStyle(InterimStyle.secondary)
+            }
         }
-    }
-
-    @ViewBuilder private func statusBadges(_ vault: Vault) -> some View {
-        InterimBadge(text: model.statusLabel, color: model.isRobbed ? InterimStyle.gold : InterimStyle.cyan)
-        InterimBadge(text: "PRIORITY: \(vault.priority.rawValue)", color: InterimStyle.pink)
     }
 
     private func payout(_ vault: Vault) -> some View {
         section("ESTIMATED PAYOUT") {
-            Text(vault.payoutLong).font(.title2.monospaced().bold()).foregroundStyle(InterimStyle.gold)
+            Text(vault.payoutLong).font(.title2.monospaced().bold()).foregroundStyle(.white)
                 .minimumScaleFactor(0.6).lineLimit(1)
             Text(vault.lootType).foregroundStyle(InterimStyle.secondary)
-            HStack(alignment: .top) {
-                stat("SECURITY", vault.securityTier.longLabel)
-                stat("CCTV", "\(vault.cctvCameras)")
-                stat("GUARDS", "\(vault.armoredGuards)")
-            }
-        }
-    }
-
-    private func stat(_ title: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.caption2).foregroundStyle(InterimStyle.secondary)
-            Text(value).font(.subheadline.monospaced().bold())
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-
-    private var scratchpad: some View {
-        section("CREW INTEL SCRATCHPAD") {
-            TextEditor(text: Binding(get: { model.note }, set: { model.editNote($0) }))
-                .font(.body.monospaced())
-                .scrollContentBackground(.hidden)
-                .frame(minHeight: 120)
-                .accessibilityLabel("Crew intel notes")
-            Text(model.noteStatus.rawValue).font(.caption.monospaced()).foregroundStyle(InterimStyle.cyan)
         }
     }
 
@@ -116,8 +83,7 @@ struct VaultDetailView: View {
                 Text(model.actionLabel).font(.headline).tracking(1.5)
                     .frame(maxWidth: .infinity, minHeight: 52)
                     .foregroundStyle(.white)
-                    .background(model.isRobbed ? InterimStyle.card : InterimStyle.pink, in: .rect(cornerRadius: 12))
-                    .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(InterimStyle.border) }
+                    .background(InterimStyle.card, in: .rect(cornerRadius: 16))
             }
             .buttonStyle(.plain)
             .confirmationDialog("Unmark this vault?", isPresented: $isConfirmingUnmark, titleVisibility: .visible) {
@@ -132,7 +98,7 @@ struct VaultDetailView: View {
             Text(title).font(.caption.bold()).tracking(1.5).foregroundStyle(InterimStyle.secondary)
             content()
         }
-        .interimCard()
+        .interimCard(border: .clear)
     }
 }
 
