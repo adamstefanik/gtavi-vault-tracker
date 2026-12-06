@@ -1,47 +1,32 @@
 ![Swift](https://img.shields.io/badge/Swift-6-orange.svg) ![iOS](https://img.shields.io/badge/iOS-17+-black.svg) ![SwiftUI](https://img.shields.io/badge/SwiftUI-MVVM-blue.svg) ![License](https://img.shields.io/badge/license-MIT-blue.svg) ![CI](https://github.com/adamstefanik/gtavi-vault-tracker/actions/workflows/ci.yml/badge.svg)
 
+Unofficial fan project. Not affiliated with Rockstar Games.
+
 # Vault Tracker
 
-A tactical heist organizer for iPhone for GTA VI, in an 80s neon synthwave style. Track and plan bank heists
-in Leonida and Vice City: payouts, heist plans, a map, crew notes and reminders. Course project for
-Mobile Application Programming (AP5PM, UTB).
-
-> Unofficial fan project. Not affiliated with Rockstar Games.
+Heist organizer for iOS platform for Grand Theft Auto VI.
 
 ## Features
 
 **Vaults**
-- Overview of clean cash taken, progress and the Maximum Withdrawal trophy
-- Mark a vault as robbed, with haptics
-- Pull-to-refresh
-
-**Vault detail**
-- Payout, security tier, cameras and guards
-- Heist plan as a timeline and getaway strategy
-- Crew notes saved automatically
-- Bookmark, briefing sharing and a reminder 15 minutes before the heist window
-
-**Map**
+- Progress and the Maximum Withdrawal trophy
+- Mark a vault as robbed
 - Map of Leonida with a pin for each of the 8 bank vaults
-- Pan, pinch zoom, search and filters
-- Intel drawer with the vault's key facts
-
-**App**
+- Heist plan and getaway strategy
 - Fully working offline mode
-- Settings: catalog sync, notifications, progress reset
+- Settings: catalog sync, progress reset
 
 ## Data Sources
 
 - **Vault catalog**: [`api/vaults.json`](api/vaults.json) over a GitHub raw URL (REST), 10 s timeout, disk
   cache and a bundled copy. A higher `version` shows up in the UI after sync.
-- **User state** (robbed, bookmarks, notes, reminders): stored only on the device, never
+- **User state** (robbed, notes): stored only on the device, never
   overwritten by sync.
 
 ## Tech Stack
 
 - **SwiftUI** + **Observation** (`@Observable`)
 - **Swift Concurrency** (async/await)
-- **UserNotifications**, `URLSession`, `Codable`
 - **SwiftPM**, two modules
 - **No external dependencies** (Space Grotesk and JetBrains Mono fonts, OFL)
 
@@ -90,39 +75,31 @@ xcodebuild test -workspace Project.xcworkspace -scheme "VaultTracker App" \
 ```
 
 `xcrun simctl list devices available` lists the simulators. Tests cover the ViewModels, the repository,
-`CatalogService`, `PersistenceService`, map projection and reminders. CI runs them on pushes to `main`
+`CatalogService`, `PersistenceService`, map projection. CI runs them on pushes to `main`
 and on every PR.
 
 ## Structure
 
 ```
 gtavi-vault-tracker/
-├── Darwin/                     thin Xcode shell (entry point, icon, Info.plist)
+├── Darwin/                     
 ├── Sources/
 │   ├── VaultTrackerCore/
 │   │   ├── Models/
 │   │   ├── Data/
-│   │   ├── Services/
 │   │   └── ViewModels/
 │   └── VaultTracker/
 │       ├── App/
 │       ├── DesignSystem/
 │       └── Features/
 ├── Tests/
-├── api/vaults.json             vault catalog (REST source)
-├── assets/                     source images
-├── scripts/                    background and icon generators
-├── DEMO.md                     defense script
+├── api/vaults.json             
+├── assets/                     
+├── scripts/                    
+├── DEMO.md                     
 ├── LICENSE
 └── README.md
 ```
-
-## Work Split
-
-| Member | Area |
-|---|---|
-| Adam S. Štefánik ([@adamstefanik](https://github.com/adamstefanik)) | setup, data layer, persistence, REST + offline, vault list and detail, data tests, release |
-| Samuel Kouřil ([@godblessamki](https://github.com/godblessamki)) | design system, background, shell and navigation, map, notifications, Settings, icon, documentation |
 
 ## License
 
