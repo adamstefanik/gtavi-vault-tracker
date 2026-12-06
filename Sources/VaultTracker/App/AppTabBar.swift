@@ -1,10 +1,12 @@
 import SwiftUI
 import VaultTrackerCore
 
-/// Floating glass tab bar: the active tab is pink and sits on its own capsule.
+/// Floating glass tab bar: the active tab is pink and sits on its own capsule, the others are white.
 struct AppTabBar: View {
     /// Read inside this view's own body, so the highlight follows the selection on its own.
     let shell: AppShellViewModel
+    /// Called when the already selected tab is tapped again (the shell pops that tab to its root).
+    var onReselect: (AppTab) -> Void = { _ in }
 
     @Namespace private var selectionSpace
 
@@ -25,7 +27,9 @@ struct AppTabBar: View {
 
     private func tabButton(_ tab: AppTab) -> some View {
         let isSelected = tab == shell.selectedTab
-        return Button { shell.select(tab) } label: {
+        return Button {
+            if isSelected { onReselect(tab) } else { shell.select(tab) }
+        } label: {
             VStack(spacing: 4) {
                 Image(systemName: tab.systemImage).font(.system(size: 20))
                 Text(tab.title)
@@ -35,7 +39,7 @@ struct AppTabBar: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
-            .foregroundStyle(isSelected ? Theme.primaryPink : Theme.textMuted)
+            .foregroundStyle(isSelected ? Theme.primaryPink : Theme.textPrimary)
             .frame(maxWidth: .infinity, minHeight: 46)
             .background { if isSelected { selectionIndicator } }
             .contentShape(.capsule)

@@ -19,6 +19,17 @@ struct AppBackground: View {
     }
 }
 
+/// Background of the Map tab: the flat color of the map artwork, darkened like the map itself,
+/// so the top bar and the strip under the tab bar blend into the map.
+struct MapTabBackground: View {
+    var body: some View {
+        Theme.mapOcean
+            .overlay { Theme.surfaceDim.opacity(0.55) }
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
+    }
+}
+
 extension View {
     /// Puts `AppBackground` behind the view, extending under the safe areas.
     func appBackground() -> some View {

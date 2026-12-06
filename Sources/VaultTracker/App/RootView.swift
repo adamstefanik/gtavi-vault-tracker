@@ -9,6 +9,7 @@ struct RootView: View {
     @State private var shell: AppShellViewModel
     @State private var settingsModel: SettingsViewModel
     @State private var paths: [AppTab: [String]] = [:]
+    @State private var barHeight: CGFloat = 0
 
     init() {
         let persistence = PersistenceService()
@@ -24,23 +25,26 @@ struct RootView: View {
     var body: some View {
         // Not a TabView: the system tab bar (and its swipe gesture) would show up behind ours.
         // All tabs stay alive so scroll position and navigation survive tab switches.
-        VStack(spacing: 0) {
-            ZStack {
+        // The bar floats over the content. Each tab reserves its height as a bottom inset, so lists scroll
+        // under the glass and the map stops above it.
+        ZStack {
             page(.vaults) { tab(.vaults, showsTopBar: false) { VaultListView(model: listModel).navigationTitle("All Vaults") } }
             page(.map) { tab(.map) { MapScreen(model: mapModel).navigationTitle("Map") } }
             page(.settings) { tab(.settings) { SettingsView(model: settingsModel).navigationTitle("Settings") } }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay(alignment: .bottom) {
             VStack(spacing: 0) {
                 if let message = shell.saveErrorMessage {
                     SaveErrorBanner(message: message) { shell.dismissSaveError() }
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
-                AppTabBar(shell: shell)
+                AppTabBar(shell: shell) { paths[$0] = [] }
             }
             .animation(.smooth, value: shell.saveErrorMessage)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { barHeight = $0 }
         }
-        .appBackground()
+        .background { shellBackground(for: shell.selectedTab) }
         .environment(repository)
         .preferredColorScheme(.dark)
         .font(AppFont.text(.body))
@@ -63,10 +67,11 @@ struct RootView: View {
     private func tab(_ tab: AppTab, showsTopBar: Bool = true, @ViewBuilder content: () -> some View) -> some View {
         NavigationStack(path: Binding(get: { paths[tab] ?? [] }, set: { paths[tab] = $0 })) {
             content()
-                .background { AppBackground() }
+                .background { shellBackground(for: tab) }
                 .safeAreaInset(edge: .top, spacing: 0) {
                     if showsTopBar { TopBar() }
                 }
+                .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: barHeight) }
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: String.self) { id in
                     VaultDetailView(vaultId: id, repository: repository) { vaultId in
@@ -77,6 +82,12 @@ struct RootView: View {
                     }
                 }
         }
+    }
+
+    /// Map tab uses the flat color of the map artwork; the other tabs use the blurred app background.
+    @ViewBuilder
+    private func shellBackground(for tab: AppTab) -> some View {
+        if tab == .map { MapTabBackground() } else { AppBackground() }
     }
 
     /// Shows the tab only while it is selected; hidden tabs are not touchable or read by VoiceOver.
