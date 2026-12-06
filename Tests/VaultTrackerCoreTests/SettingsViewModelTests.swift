@@ -2,18 +2,10 @@ import XCTest
 @testable import VaultTrackerCore
 
 @MainActor
-private final class StubLocation: LocationServicing {
-    var permission: LocationPermission = .granted
-    func requestAuthorization() async -> Bool { permission == .granted }
-    func currentLocation() async -> DeviceLocation? { nil }
-}
-
-@MainActor
 final class SettingsViewModelTests: XCTestCase {
     private let persistence = MockPersistence()
     private let catalogService = MockCatalogService()
     private let notifications = MockNotificationService()
-    private let location = StubLocation()
     private var repository: VaultRepository!
     private var reminders: ReminderCenter!
     private var model: SettingsViewModel!
@@ -24,7 +16,7 @@ final class SettingsViewModelTests: XCTestCase {
             bundledCatalog: { makeCatalogWithWindow() }, now: { Date(timeIntervalSince1970: 1_764_000_000) })
         repository.load()
         reminders = ReminderCenter(notifications: notifications, repository: repository, persistence: persistence)
-        model = SettingsViewModel(repository: repository, reminders: reminders, location: location)
+        model = SettingsViewModel(repository: repository, reminders: reminders)
     }
 
     // MARK: Sync
@@ -110,27 +102,11 @@ final class SettingsViewModelTests: XCTestCase {
         XCTAssertEqual(model.testMessage, "Notifications are blocked in system settings.")
     }
 
-    // MARK: GPS
-
-    func testGPSStatusFollowsThePermissionAfterRefresh() async {
-        XCTAssertEqual(model.gpsStatus, "ALLOWED")
-        location.permission = .denied
-        XCTAssertEqual(model.gpsStatus, "ALLOWED", "unchanged until refreshed")
-        await model.refresh()
-        XCTAssertEqual(model.gpsStatus, "BLOCKED // GPS OFFLINE")
-        XCTAssertTrue(model.locationBlocked)
-        location.permission = .notDetermined
-        await model.refresh()
-        XCTAssertEqual(model.gpsStatus, "NOT ASKED YET")
-        XCTAssertFalse(model.locationBlocked)
-    }
-
     // MARK: Reset
 
     func testResetClearsProgressAndPendingRemindersButKeepsSettings() async {
         repository.toggleRobbed("a")
         repository.toggleBookmark("b")
-        repository.setWaypoint("a")
         await reminders.setReminder(for: repository.vaults[0], on: true)
         await model.setNotifications(false)
         await model.setNotifications(true)
