@@ -7,22 +7,18 @@ struct RootView: View {
     @State private var listModel: VaultListViewModel
     @State private var mapModel: MapViewModel
     @State private var shell: AppShellViewModel
-    @State private var reminders: ReminderCenter
     @State private var settingsModel: SettingsViewModel
     @State private var paths: [AppTab: [String]] = [:]
-    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         let persistence = PersistenceService()
         let repository = VaultRepository(persistence: persistence, catalogService: CatalogService())
         let listModel = VaultListViewModel(repository: repository)
-        let reminders = ReminderCenter(notifications: NotificationService(), repository: repository, persistence: persistence)
         _repository = State(initialValue: repository)
         _listModel = State(initialValue: listModel)
         _mapModel = State(initialValue: MapViewModel(repository: repository))
         _shell = State(initialValue: AppShellViewModel(repository: repository))
-        _reminders = State(initialValue: reminders)
-        _settingsModel = State(initialValue: SettingsViewModel(repository: repository, reminders: reminders))
+        _settingsModel = State(initialValue: SettingsViewModel(repository: repository))
     }
 
     var body: some View {
@@ -53,19 +49,7 @@ struct RootView: View {
                 paths[.vaults] = [id]
             }
             #endif
-            await settingsModel.refresh()
-            await reminders.syncSchedule()
             await repository.sync()
-            // The sync may have changed a heist window.
-            await reminders.syncSchedule()
-        }
-        .onChange(of: scenePhase) { _, phase in
-            guard phase == .active else { return }
-            Task {
-                // Permissions may have changed in the system settings.
-                await settingsModel.refresh()
-                await reminders.syncSchedule()
-            }
         }
     }
 
@@ -80,7 +64,7 @@ struct RootView: View {
                 }
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: String.self) { id in
-                    VaultDetailView(vaultId: id, repository: repository, reminders: reminders) { vaultId in
+                    VaultDetailView(vaultId: id, repository: repository) { vaultId in
                         // Leaves the detail, so coming back to the Vaults tab shows the list.
                         paths[tab] = []
                         mapModel.showOnMap(vaultId)

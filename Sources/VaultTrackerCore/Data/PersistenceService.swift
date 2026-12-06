@@ -4,9 +4,6 @@ public protocol PersistenceServicing: Sendable {
     /// Returns a fresh state when nothing was saved yet or the file is unreadable.
     func loadUserState() -> UserState
     func saveUserState(_ state: UserState) throws
-    /// Returns defaults when nothing was saved yet or the file is unreadable.
-    func loadSettings() -> AppSettings
-    func saveSettings(_ settings: AppSettings) throws
 }
 
 /// Stores Codable JSON files in Application Support.
@@ -18,7 +15,6 @@ public struct PersistenceService: PersistenceServicing {
     }
 
     private var userStateURL: URL { directory.appending(path: "user-state.json") }
-    private var settingsURL: URL { directory.appending(path: "settings.json") }
 
     public func loadUserState() -> UserState {
         guard let data = try? Data(contentsOf: userStateURL) else { return UserState() }
@@ -33,15 +29,5 @@ public struct PersistenceService: PersistenceServicing {
     public func saveUserState(_ state: UserState) throws {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try JSONEncoder().encode(state).write(to: userStateURL, options: .atomic)
-    }
-
-    public func loadSettings() -> AppSettings {
-        guard let data = try? Data(contentsOf: settingsURL) else { return AppSettings() }
-        return (try? JSONDecoder().decode(AppSettings.self, from: data)) ?? AppSettings()
-    }
-
-    public func saveSettings(_ settings: AppSettings) throws {
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try JSONEncoder().encode(settings).write(to: settingsURL, options: .atomic)
     }
 }
