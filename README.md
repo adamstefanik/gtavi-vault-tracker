@@ -4,17 +4,56 @@ Unofficial fan project. Not affiliated with Rockstar Games.
 
 # Vault Tracker
 
-Heist organizer for iOS platform for Grand Theft Auto VI.
+A tactical heist organizer for iPhone for GTA VI, in a Vice City neon style. Track and plan bank heists in
+Leonida and Vice City: payouts, a heist briefing for every vault, a map and crew notes. Course project for
+Mobile Application Programming (AP5PM, UTB).
+
+> Unofficial fan project. Not affiliated with Rockstar Games.
+
+<p align="center">
+  <img src="assets/screenshots/vaults.png" width="230" alt="Vault list">
+  <img src="assets/screenshots/detail.png" width="230" alt="Vault detail">
+  <img src="assets/screenshots/map-drawer.png" width="230" alt="Map with the intel drawer">
+</p>
 
 ## Features
 
-**Vaults**
-- Progress and the Maximum Withdrawal trophy
-- Mark a vault as robbed
-- Map of Leonida with a pin for each of the 8 bank vaults
-- Heist plan and getaway strategy
-- Fully working offline mode
-- Settings: catalog sync, progress reset
+### Vaults
+Overview of the 8 bank vaults with the clean cash taken, progress and the Maximum Withdrawal trophy. Mark a vault
+as robbed with a haptic tap and refresh the catalog with pull-to-refresh.
+
+<img src="assets/screenshots/vaults.png" width="260" alt="Vault list">
+
+### Vault detail
+A zoomed-in map with the bank, the estimated payout and the loot, then the **heist briefing**: an article with a
+general playbook (how to get into the vault, robbery strategy, escape) and a 6-step plan for this vault with
+the time window, the entry point and the expected heat. Crew notes are saved automatically.
+
+<p>
+  <img src="assets/screenshots/detail.png" width="260" alt="Vault detail">
+  <img src="assets/screenshots/detail-plan.png" width="260" alt="Heist briefing with the plan">
+</p>
+
+### Map
+Map of Leonida with a pin for each vault. Pan, pinch zoom, +/− buttons and a fit-to-screen button. Tapping a pin
+shows a callout and opens the intel drawer with the payout, SWAT response time and the back entry.
+
+<p>
+  <img src="assets/screenshots/map.png" width="260" alt="Map of Leonida">
+  <img src="assets/screenshots/map-drawer.png" width="260" alt="Pin selected with the intel drawer">
+</p>
+
+### Settings
+Catalog sync with the network state, the last sync and the catalog version, a progress reset and the app info.
+
+<img src="assets/screenshots/settings.png" width="260" alt="Settings">
+
+### App
+- Fully working offline mode, with a banner when the catalog could not be refreshed
+- Vice City look: Bungee, Chakra Petch and JetBrains Mono fonts and a blurred neon background
+- **Liquid Glass** on floating elements (tab bar, header buttons, map controls, callout, intel drawer, buttons)
+  on iOS 26, with the flat translucent look as a fallback on iOS 17-25
+- Dynamic Type, VoiceOver labels and Reduce Motion support
 
 ## Data Sources
 
