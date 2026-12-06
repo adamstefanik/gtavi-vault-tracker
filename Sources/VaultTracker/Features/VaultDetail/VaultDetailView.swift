@@ -64,16 +64,6 @@ struct VaultDetailView: View {
                 Text(vault.name.uppercased())
                     .font(.title2.bold()).tracking(1)
                     .lineLimit(2).minimumScaleFactor(0.5)
-                Spacer(minLength: 0)
-                ShareLink(item: model.briefing) {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
-                        .background(InterimStyle.card, in: .circle)
-                        .overlay { Circle().strokeBorder(InterimStyle.border) }
-                }
-                .accessibilityLabel("Share briefing")
             }
             Text(vault.region).font(.headline).foregroundStyle(.white)
         }

@@ -31,17 +31,6 @@ public final class VaultDetailViewModel {
         return "\(verb) will update completion stats to \(next)/\(repository.vaults.count)."
     }
 
-    public var briefing: String {
-        guard let vault else { return "" }
-        return """
-        \(AppInfo.name) // \(vault.name)
-        Location: \(vault.location)
-        Payout: \(vault.payoutLong)
-        Entry: \(vault.entryVector)
-        Getaway: \(vault.getawayStrategy)
-        """
-    }
-
     public func toggleRobbed() { repository.toggleRobbed(vaultId) }
     public func toggleBookmark() { repository.toggleBookmark(vaultId) }
 
