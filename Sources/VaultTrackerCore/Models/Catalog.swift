@@ -1,16 +1,5 @@
 import Foundation
 
-public enum POIType: String, Codable, Sendable {
-    case safe, atm
-}
-
-public struct POI: Codable, Equatable, Identifiable, Sendable {
-    public let id: String
-    public let name: String
-    public let type: POIType
-    public let coordinates: Coordinate
-}
-
 public enum CatalogError: Error, Equatable {
     case noVaults, duplicateIds, missingBundledFile
 }
@@ -19,7 +8,6 @@ public struct Catalog: Codable, Equatable, Sendable {
     public let version: Int
     public let updatedAt: String
     public let vaults: [Vault]
-    public let pois: [POI]
 
     /// Decodes and validates a catalog from any source (bundle, cache, network).
     public static func decode(_ data: Data) throws -> Catalog {

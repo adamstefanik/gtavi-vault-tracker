@@ -12,15 +12,6 @@ public enum SecurityTier: String, Codable, Sendable {
     }
 
     public var shortLabel: String { "TIER \(number)" }
-
-    public var longLabel: String {
-        let name = switch self {
-        case .low: "Low"
-        case .med: "Medium"
-        case .high: "High"
-        }
-        return "Tier \(number) (\(name))"
-    }
 }
 
 public enum BaseStatus: String, Codable, Sendable {
@@ -68,6 +59,8 @@ public struct Vault: Codable, Equatable, Identifiable, Sendable {
     public let cctvCameras: Int
     public let armoredGuards: Int
     public let entryVector: String
+    /// Whether the vault can be entered from the back. Nil while unknown.
+    public let backEntryPossible: Bool?
     public let lootType: String
     public let getawayStrategy: String
     public let defaultIntelNote: String
@@ -76,13 +69,17 @@ public struct Vault: Codable, Equatable, Identifiable, Sendable {
 }
 
 extension Vault {
-    /// Share of the loot left after the fence takes a cut.
-    public static let fenceReturnPercent = 85
-
     public var displayCode: String { "#" + id.uppercased() }
+    /// "YES", "NO" or "UNKNOWN" while the catalog does not say.
+    public var backEntryLabel: String {
+        switch backEntryPossible {
+        case true?: "YES"
+        case false?: "NO"
+        case nil: "UNKNOWN"
+        }
+    }
     public var payoutShort: String { "$\(payoutMin / 1000)k – $\(payoutMax / 1000)k" }
     public var payoutLong: String { "\(Money.format(payoutMin)) – \(Money.format(payoutMax))" }
-    public var cleanCash: Int { (payoutMin + payoutMax) * Self.fenceReturnPercent / 200 }
 
     public func displayStatus(isRobbed: Bool) -> String {
         isRobbed ? "ROBBED" : baseStatus.rawValue

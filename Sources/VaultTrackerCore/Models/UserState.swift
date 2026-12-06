@@ -6,7 +6,6 @@ public struct UserState: Codable, Equatable, Sendable {
     public var robbedAt: [String: Date] = [:]
     public var bookmarkedIds: Set<String> = []
     public var intelNotes: [String: String] = [:]
-    public var waypointId: String?
     /// Vaults whose heist window reminder is switched on.
     public var reminderIds: Set<String> = []
 
@@ -19,7 +18,6 @@ public struct UserState: Codable, Equatable, Sendable {
         robbedAt = try values.decodeIfPresent([String: Date].self, forKey: .robbedAt) ?? [:]
         bookmarkedIds = try values.decodeIfPresent(Set<String>.self, forKey: .bookmarkedIds) ?? []
         intelNotes = try values.decodeIfPresent([String: String].self, forKey: .intelNotes) ?? [:]
-        waypointId = try values.decodeIfPresent(String.self, forKey: .waypointId)
         reminderIds = try values.decodeIfPresent(Set<String>.self, forKey: .reminderIds) ?? []
     }
 }

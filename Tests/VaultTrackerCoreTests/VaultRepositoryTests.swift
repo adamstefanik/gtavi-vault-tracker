@@ -35,11 +35,9 @@ final class VaultRepositoryTests: XCTestCase {
         let first = makeRepository(persistence)
         first.toggleBookmark("b")
         first.updateNote("drill", for: "a")
-        first.setWaypoint("b")
         let second = makeRepository(persistence)
         XCTAssertTrue(second.isBookmarked("b"))
         XCTAssertEqual(second.note(for: "a"), "drill")
-        XCTAssertEqual(second.waypoint?.id, "b")
     }
 
     func testNoteDefaultsToCatalogAndCanBeCleared() {
@@ -66,10 +64,8 @@ final class VaultRepositoryTests: XCTestCase {
     func testRemovedVaultIsNotCountedButReturnsWithItsState() {
         let repository = makeRepository(MockPersistence())
         repository.toggleRobbed("a")
-        repository.setWaypoint("a")
         repository.apply(makeCatalog(version: 2, ["b"]))
         XCTAssertTrue(repository.robbedVaults.isEmpty)
-        XCTAssertNil(repository.waypoint)
         repository.apply(makeCatalog(version: 3, ["a", "b"]))
         XCTAssertEqual(repository.robbedVaults.map(\.id), ["a"])
     }
