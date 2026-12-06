@@ -41,21 +41,11 @@ struct HeistBriefingView: View {
             ForEach(model.heistSteps) { step in
                 VStack(alignment: .leading, spacing: 6) {
                     Text("\(step.step). \(step.title)").font(AppFont.text(.subheadline, weight: .bold))
-                    ViewThatFits(in: .horizontal) {
-                        HStack { stepBadges(step) }
-                        VStack(alignment: .leading) { stepBadges(step) }
-                    }
                     Text(step.description).font(AppFont.text(.subheadline)).foregroundStyle(InterimStyle.secondary)
                 }
                 .accessibilityElement(children: .combine)
             }
         }
-    }
-
-    @ViewBuilder private func stepBadges(_ step: HeistStep) -> some View {
-        if let window = step.window { InterimBadge(text: window, color: InterimStyle.amber) }
-        if let estimate = step.timeEst { InterimBadge(text: estimate, color: InterimStyle.amber) }
-        if let tag = step.tag { InterimBadge(text: tag, color: Theme.color(named: step.tagColor)) }
     }
 
     private var route: some View {
