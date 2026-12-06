@@ -1,7 +1,7 @@
 <p>
-  <img src="assets/screenshots/vaults.png" width="230" alt="Vault list">
-  <img src="assets/screenshots/detail.png" width="230" alt="Vault detail">
-  <img src="assets/screenshots/map-drawer.png" width="230" alt="Map with the intel drawer">
+  <img src="assets/screenshots/vault-tab.png" width="230" alt="Vault list">
+  <img src="assets/screenshots/map-tab.png" width="230" alt="Vault detail">
+  <img src="assets/screenshots/bank-tab.png" width="230" alt="Map with the intel drawer">
 </p>
 
 ![Swift](https://img.shields.io/badge/Swift-6-orange.svg) ![iOS](https://img.shields.io/badge/iOS-17+-black.svg) ![SwiftUI](https://img.shields.io/badge/SwiftUI-MVVM-blue.svg) ![License](https://img.shields.io/badge/license-MIT-blue.svg) ![CI](https://github.com/adamstefanik/gtavi-vault-tracker/actions/workflows/ci.yml/badge.svg)
