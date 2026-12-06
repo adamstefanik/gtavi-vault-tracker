@@ -3,11 +3,11 @@ import SwiftUI
 /// Color tokens and metrics.
 enum Theme {
     // Surfaces
-    static let overlay = Color(hex: 0x0F131E, opacity: 0.80)
+    static let overlay = Color(hex: 0x0F131E, opacity: 0.55)
     static let surface = Color(hex: 0x0F131E)
     static let surfaceDim = Color(hex: 0x0A0E19)
-    static let card = Color(hex: 0x171B27, opacity: 0.75)
-    static let cardActive = Color(hex: 0x202636, opacity: 0.85)
+    static let card = Color(hex: 0x05070D, opacity: 0.50)
+    static let cardActive = Color(hex: 0x05070D, opacity: 0.65)
 
     // Borders
     static let borderCard = Color.white.opacity(0.08)
@@ -30,7 +30,7 @@ enum Theme {
     static let textGold = Color(hex: 0xFBBF24)
 
     // Map
-    static let mapOcean = Color(hex: 0x090D16)
+    static let mapOcean = Color(hex: 0x343434)
     static let mapLand = Color(hex: 0x182232)
     static let mapHighway = Color(hex: 0xE2B170)
 
