@@ -27,9 +27,9 @@ struct SettingsView: View {
 
     private var syncCard: some View {
         card("Intel sync") {
-            row("NETWORK", model.networkLabel, color: model.isNetworkProblem ? Theme.amber : Theme.success)
+            row("NETWORK", model.networkLabel)
             row("LAST SYNC", model.lastSyncLabel)
-            row("CATALOG", model.catalogVersionLabel, color: Theme.cyan)
+            row("CATALOG", model.catalogVersionLabel)
             PrimaryButton(title: model.isSyncing ? "Syncing…" : "Sync intel now", systemImage: "arrow.triangle.2.circlepath", style: .neutral) {
                 Task { await model.syncNow() }
             }

@@ -3,16 +3,15 @@ import VaultTrackerCore
 
 struct VaultDetailView: View {
     @State private var model: VaultDetailViewModel
-    @State private var isConfirmingUnmark = false
     @State private var noteDraft = ""
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     private let onShowOnMap: (String) -> Void
 
-    init(vaultId: String, repository: VaultRepository, reminders: ReminderCenter? = nil,
+    init(vaultId: String, repository: VaultRepository,
          onShowOnMap: @escaping (String) -> Void = { _ in }) {
         self.onShowOnMap = onShowOnMap
-        _model = State(initialValue: VaultDetailViewModel(vaultId: vaultId, repository: repository, reminders: reminders))
+        _model = State(initialValue: VaultDetailViewModel(vaultId: vaultId, repository: repository))
     }
 
     var body: some View {
@@ -27,7 +26,6 @@ struct VaultDetailView: View {
                         VaultLocationCard(vault: vault) { onShowOnMap(vault.id) }
                         payout(vault)
                         HeistTimeline(steps: vault.heistPlan)
-                        reminder
                         notes
                         action
                     }
@@ -77,10 +75,7 @@ struct VaultDetailView: View {
                 }
                 .accessibilityLabel("Share briefing")
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(vault.region).font(.headline).foregroundStyle(.white)
-                Text(vault.location).foregroundStyle(InterimStyle.secondary)
-            }
+            Text(vault.region).font(.headline).foregroundStyle(.white)
         }
     }
 
@@ -92,40 +87,21 @@ struct VaultDetailView: View {
         }
     }
 
-    @ViewBuilder private var reminder: some View {
-        if model.showsReminder {
-            section("HEIST WINDOW REMINDER") {
-                Toggle(isOn: Binding(
-                    get: { model.isReminderOn },
-                    set: { on in Task { await model.setReminder(on) } }
-                )) {
-                    Text("Remind me before the window").font(.subheadline)
-                }
-                .tint(InterimStyle.pink)
-                .disabled(!model.isReminderAvailable)
-                Text(model.reminderCaption).font(.caption).foregroundStyle(InterimStyle.secondary)
-            }
-        }
-    }
-
     private var notes: some View {
-        section("CREW INTEL SCRATCHPAD") {
+        section("NOTES") {
             TextEditor(text: $noteDraft)
                 .font(.subheadline.monospaced())
                 .scrollContentBackground(.hidden)
                 .frame(minHeight: 120)
                 .onChange(of: noteDraft) { model.editNote(noteDraft) }
                 .accessibilityLabel("Crew intel notes")
-            Text(model.noteStatus.rawValue)
-                .font(.caption2.monospaced())
-                .foregroundStyle(InterimStyle.secondary)
         }
     }
 
     private var action: some View {
         VStack(spacing: 8) {
             Button {
-                if model.isRobbed { isConfirmingUnmark = true } else { model.toggleRobbed() }
+                model.toggleRobbed()
             } label: {
                 Text(model.actionLabel).font(.headline).tracking(1.5)
                     .frame(maxWidth: .infinity, minHeight: 52)
@@ -133,9 +109,6 @@ struct VaultDetailView: View {
                     .background(InterimStyle.card, in: .rect(cornerRadius: 16))
             }
             .buttonStyle(.plain)
-            .confirmationDialog("Unmark this vault?", isPresented: $isConfirmingUnmark, titleVisibility: .visible) {
-                Button("Unmark", role: .destructive) { model.toggleRobbed() }
-            }
             Text(model.actionCaption).font(.caption).foregroundStyle(InterimStyle.secondary)
         }
     }

@@ -5,18 +5,15 @@ import XCTest
 final class SettingsViewModelTests: XCTestCase {
     private let persistence = MockPersistence()
     private let catalogService = MockCatalogService()
-    private let notifications = MockNotificationService()
     private var repository: VaultRepository!
-    private var reminders: ReminderCenter!
     private var model: SettingsViewModel!
 
     override func setUp() async throws {
         repository = VaultRepository(
             persistence: persistence, catalogService: catalogService,
-            bundledCatalog: { makeCatalogWithWindow() }, now: { Date(timeIntervalSince1970: 1_764_000_000) })
+            bundledCatalog: { makeCatalog(["a", "b"]) }, now: { Date(timeIntervalSince1970: 1_764_000_000) })
         repository.load()
-        reminders = ReminderCenter(notifications: notifications, repository: repository, persistence: persistence)
-        model = SettingsViewModel(repository: repository, reminders: reminders)
+        model = SettingsViewModel(repository: repository)
     }
 
     // MARK: Sync
@@ -52,81 +49,14 @@ final class SettingsViewModelTests: XCTestCase {
         XCTAssertTrue(model.isNetworkProblem)
     }
 
-    func testSyncNowRegistersRemindersAgain() async {
-        persistence.state.reminderIds = ["a"]
-        repository.load()
-        notifications.currentPermission = .granted
-        await model.syncNow()
-        XCTAssertEqual(notifications.daily.map(\.id), ["reminder-a"])
-    }
-
-    // MARK: Notifications
-
-    func testSwitchingNotificationsOffAndOn() async {
-        XCTAssertTrue(model.notificationsEnabled)
-        await model.setNotifications(false)
-        XCTAssertFalse(model.notificationsEnabled)
-        XCTAssertFalse(persistence.settings.notificationsEnabled)
-        await model.setNotifications(true)
-        XCTAssertTrue(model.notificationsEnabled)
-        XCTAssertNil(model.notificationHint)
-    }
-
-    func testSwitchingOnWhileBlockedKeepsThemOffAndExplains() async {
-        await model.setNotifications(false)
-        notifications.userAllows = false
-        await model.setNotifications(true)
-        XCTAssertFalse(model.notificationsEnabled)
-        XCTAssertNotNil(model.notificationHint)
-        XCTAssertTrue(model.notificationsBlocked)
-        XCTAssertEqual(model.notificationStatus, "BLOCKED IN SYSTEM SETTINGS")
-    }
-
-    func testNotificationStatusFollowsThePermission() async {
-        XCTAssertEqual(model.notificationStatus, "NOT ASKED YET")
-        notifications.currentPermission = .granted
-        await model.refresh()
-        XCTAssertEqual(model.notificationStatus, "ALLOWED")
-        XCTAssertFalse(model.notificationsBlocked)
-    }
-
-    func testTestReminderIsScheduledTenSecondsAhead() async {
-        await model.sendTestReminder()
-        XCTAssertEqual(notifications.oneShots.first?.seconds, 10)
-        XCTAssertEqual(model.testMessage, "Test reminder in 10 s.")
-    }
-
-    func testTestReminderExplainsWhenBlocked() async {
-        notifications.userAllows = false
-        await model.sendTestReminder()
-        XCTAssertEqual(model.testMessage, "Notifications are blocked in system settings.")
-    }
-
     // MARK: Reset
 
-    func testResetClearsProgressAndPendingRemindersButKeepsSettings() async {
+    func testResetClearsProgress() {
         repository.toggleRobbed("a")
         repository.toggleBookmark("b")
-        await reminders.setReminder(for: repository.vaults[0], on: true)
-        await model.setNotifications(false)
-        await model.setNotifications(true)
-        let cancelsBefore = notifications.cancelAllCount
-
         model.resetProgress()
-
         XCTAssertEqual(persistence.state, UserState())
         XCTAssertTrue(repository.robbedVaults.isEmpty)
-        XCTAssertEqual(notifications.cancelAllCount, cancelsBefore + 1)
-        XCTAssertTrue(notifications.daily.isEmpty)
-        XCTAssertTrue(model.notificationsEnabled)
-        XCTAssertTrue(persistence.settings.notificationsEnabled)
-    }
-
-    func testResetKeepsNotificationsOffWhenTheyWereOff() async {
-        await model.setNotifications(false)
-        model.resetProgress()
-        XCTAssertFalse(model.notificationsEnabled)
-        XCTAssertFalse(persistence.settings.notificationsEnabled)
     }
 
     // MARK: About

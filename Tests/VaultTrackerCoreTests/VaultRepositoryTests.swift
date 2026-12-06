@@ -40,16 +40,18 @@ final class VaultRepositoryTests: XCTestCase {
         XCTAssertEqual(second.note(for: "a"), "drill")
     }
 
-    func testNoteDefaultsToCatalogAndCanBeCleared() {
+    func testNoteStartsEmptyAndIsStored() {
         let repository = makeRepository(MockPersistence())
-        XCTAssertEqual(repository.note(for: "a"), "Default a")
+        XCTAssertEqual(repository.note(for: "a"), "")
+        repository.updateNote("bring drill", for: "a")
+        XCTAssertEqual(repository.note(for: "a"), "bring drill")
         repository.updateNote("", for: "a")
         XCTAssertEqual(repository.note(for: "a"), "")
     }
 
     func testUnchangedNoteIsNotSaved() {
         let persistence = MockPersistence()
-        makeRepository(persistence).updateNote("Default a", for: "a")
+        makeRepository(persistence).updateNote("", for: "a")
         XCTAssertEqual(persistence.saveCount, 0)
     }
 
@@ -74,27 +76,8 @@ final class VaultRepositoryTests: XCTestCase {
         let persistence = MockPersistence()
         let repository = makeRepository(persistence)
         repository.toggleRobbed("a")
-        repository.setReminder("a", on: true)
         repository.reset()
         XCTAssertEqual(persistence.state, UserState())
-    }
-
-    func testReminderIsStoredAndPersisted() {
-        let persistence = MockPersistence()
-        let repository = makeRepository(persistence)
-        XCTAssertFalse(repository.isReminderOn("a"))
-        repository.setReminder("a", on: true)
-        XCTAssertTrue(repository.isReminderOn("a"))
-        XCTAssertEqual(persistence.state.reminderIds, ["a"])
-        XCTAssertEqual(repository.reminderVaults.map(\.id), ["a"])
-        repository.setReminder("a", on: false)
-        XCTAssertTrue(persistence.state.reminderIds.isEmpty)
-    }
-
-    func testReminderOfRemovedVaultIsNotListed() {
-        let persistence = MockPersistence()
-        persistence.state.reminderIds = ["gone"]
-        XCTAssertTrue(makeRepository(persistence).reminderVaults.isEmpty)
     }
 
     func testFailedSaveIsReported() {
