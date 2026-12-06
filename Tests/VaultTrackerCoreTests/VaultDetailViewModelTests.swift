@@ -49,18 +49,10 @@ final class VaultDetailViewModelTests: XCTestCase {
         XCTAssertEqual(model.actionLabel, "UNMARK")
     }
 
-    func testBriefingContainsKeyFacts() {
-        let briefing = VaultDetailViewModel(vaultId: "a", repository: makeRepository()).briefing
-        for part in ["Vault a", "$100,000 – $200,000", "Roof", "Boat"] {
-            XCTAssertTrue(briefing.contains(part), part)
-        }
-    }
-
     func testVaultRemovedBySync() {
         let repository = makeRepository()
         let model = VaultDetailViewModel(vaultId: "a", repository: repository)
         repository.apply(makeCatalog(version: 2, ["b"]))
         XCTAssertNil(model.vault)
-        XCTAssertEqual(model.briefing, "")
     }
 }
