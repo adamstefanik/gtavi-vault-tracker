@@ -103,16 +103,16 @@ gtavi-vault-tracker/
 
 | Layer | Adam | Samuel |
 |---|---|---|
-| **Core / Models** | `Vault`, `Catalog`, `UserState`, `AppInfo` | `HeistPlaybook` |
-| **Core / Data** | `VaultRepository`, `CatalogService`, `PersistenceService`, `BundledCatalog` | |
-| **Core / ViewModels** | `VaultListViewModel`, `VaultDetailViewModel` | `AppShellViewModel`, `MapViewModel`, `MapGeometry`, `SettingsViewModel` |
-| **Core / Resources** | `vaults.json` (shared edits) | |
-| **UI / App** | `RootView`, `VaultTrackerApp` | `AppTabBar`, `TopBar`, `SaveErrorBanner`, `DebugLaunchOptions` |
-| **UI / Vaults** | `VaultListView`, `InterimStyle` | |
-| **UI / Vault detail** | `VaultDetailView`, `VaultLocationCard` | `HeistBriefingView` |
-| **UI / Map** | `MapBackdrop` | `MapScreen`, `MapPinView`, `IntelDrawer` |
-| **UI / Settings** | | `SettingsView` |
-| **UI / Design system** | | all |
+| **Models** | `Vault`, `Catalog`, `UserState`, `AppInfo` | `HeistPlaybook` |
+| **Data** | `VaultRepository`, `CatalogService`, `PersistenceService`, `BundledCatalog` | - |
+| **ViewModels** | `VaultListViewModel`, `VaultDetailViewModel` | `AppShellViewModel`, `MapViewModel`, `MapGeometry`, `SettingsViewModel` |
+| **Resources** | `vaults.json` | - |
+| **App** | `RootView`, `VaultTrackerApp` | `AppTabBar`, `TopBar`, `SaveErrorBanner`, `DebugLaunchOptions` |
+| **Vaults** | `VaultListView`, `InterimStyle` | - |
+| **Vault detail** | `VaultDetailView`, `VaultLocationCard` | `HeistBriefingView` |
+| **Map** | `MapBackdrop` | `MapScreen`, `MapPinView`, `IntelDrawer` |
+| **Settings** | - | `SettingsView` |
+| **Design system** | - | all |
 
 ## License
 
