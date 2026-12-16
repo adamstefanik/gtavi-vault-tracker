@@ -43,7 +43,6 @@ final class VaultListViewModelTests: XCTestCase {
         let last = try XCTUnwrap(model.vaults.last)
         model.toggleRobbed(last)
         XCTAssertEqual(model.cleared, 5)
-        XCTAssertEqual(model.status(of: last), "ROBBED")
         XCTAssertEqual(model.trophyUnlockCount, 1)
         model.toggleRobbed(try XCTUnwrap(model.vaults.first { !model.isRobbed($0) }))
         XCTAssertEqual(model.trophyUnlockCount, 1)

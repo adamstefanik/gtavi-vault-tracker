@@ -91,7 +91,6 @@ public final class VaultRepository {
 
     public func vault(id: String) -> Vault? { vaults.first { $0.id == id } }
     public func isRobbed(_ id: String) -> Bool { userState.robbedIds.contains(id) }
-    public func isBookmarked(_ id: String) -> Bool { userState.bookmarkedIds.contains(id) }
     public func note(for id: String) -> String {
         userState.intelNotes[id] ?? ""
     }
@@ -105,11 +104,6 @@ public final class VaultRepository {
             userState.robbedIds.insert(id)
             userState.robbedAt[id] = now()
         }
-        save()
-    }
-
-    public func toggleBookmark(_ id: String) {
-        if userState.bookmarkedIds.remove(id) == nil { userState.bookmarkedIds.insert(id) }
         save()
     }
 

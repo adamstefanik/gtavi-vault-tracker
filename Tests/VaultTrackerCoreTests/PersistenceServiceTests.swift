@@ -17,7 +17,6 @@ final class PersistenceServiceTests: XCTestCase {
         var state = UserState()
         state.robbedIds = ["a"]
         state.robbedAt = ["a": Date(timeIntervalSinceReferenceDate: 1)]
-        state.bookmarkedIds = ["b"]
         state.intelNotes = ["a": "日本語 🔫"]
         try PersistenceService(directory: directory).saveUserState(state)
         XCTAssertEqual(PersistenceService(directory: directory).loadUserState(), state)

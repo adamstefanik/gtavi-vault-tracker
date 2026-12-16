@@ -28,20 +28,13 @@ public final class SettingsViewModel {
         }
     }
 
-    public var isNetworkProblem: Bool {
-        switch repository.syncStatus {
-        case .offline, .failed: true
-        default: false
-        }
-    }
-
     public func syncNow() async {
         await repository.sync()
     }
 
     // MARK: Data
 
-    /// Clears the user's progress: robbed vaults, bookmarks and notes.
+    /// Clears the user's progress: robbed vaults and notes.
     public func resetProgress() {
         repository.reset()
     }

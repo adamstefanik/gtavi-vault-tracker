@@ -11,30 +11,13 @@ final class CatalogTests: XCTestCase {
 
     func testPacificReserveFields() throws {
         let vault = try XCTUnwrap(BundledCatalog.load().vaults.first { $0.id == "vl-094" })
-        XCTAssertEqual(vault.securityTier, .high)
-        XCTAssertEqual(vault.priority, .alpha)
         XCTAssertEqual(vault.heistPlan.map(\.step), [1, 2, 3, 4, 5, 6])
-        XCTAssertEqual(vault.heistPlan[0].window, "14:00 - 16:00")
-        XCTAssertNil(vault.heistPlan[0].tag)
-        XCTAssertEqual(vault.displayCode, "#VL-094")
     }
 
-    func testEveryVaultHasAPlanWithOneWindow() throws {
+    func testEveryVaultHasAFullPlan() throws {
         for vault in try BundledCatalog.load().vaults {
             XCTAssertEqual(vault.heistPlan.map(\.step), [1, 2, 3, 4, 5, 6], vault.id)
-            XCTAssertEqual(vault.heistPlan.compactMap(\.window).count, 1, vault.id)
         }
-    }
-
-    func testTierNumbersAndLabels() {
-        XCTAssertEqual([SecurityTier.low, .med, .high].map(\.number), [1, 2, 3])
-        XCTAssertEqual(SecurityTier.high.shortLabel, "TIER 3")
-    }
-
-    func testDisplayStatus() throws {
-        let vault = try XCTUnwrap(BundledCatalog.load().vaults.first { $0.id == "vl-005" })
-        XCTAssertEqual(vault.displayStatus(isRobbed: false), "PRIME TARGET")
-        XCTAssertEqual(vault.displayStatus(isRobbed: true), "ROBBED")
     }
 
     func testPayoutFormats() throws {

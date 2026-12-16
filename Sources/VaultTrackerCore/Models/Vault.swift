@@ -1,27 +1,5 @@
 import Foundation
 
-public enum SecurityTier: String, Codable, Sendable {
-    case low = "LOW SEC", med = "MED SEC", high = "HIGH SEC"
-
-    public var number: Int {
-        switch self {
-        case .low: 1
-        case .med: 2
-        case .high: 3
-        }
-    }
-
-    public var shortLabel: String { "TIER \(number)" }
-}
-
-public enum BaseStatus: String, Codable, Sendable {
-    case readyForBreach = "READY FOR BREACH", primeTarget = "PRIME TARGET", locked = "LOCKED"
-}
-
-public enum Priority: String, Codable, Sendable {
-    case alpha = "ALPHA", bravo = "BRAVO", charlie = "CHARLIE"
-}
-
 public struct Coordinate: Codable, Equatable, Sendable {
     public let lat: Double
     public let lng: Double
@@ -35,10 +13,6 @@ public struct Coordinate: Codable, Equatable, Sendable {
 public struct HeistStep: Codable, Equatable, Identifiable, Sendable {
     public let step: Int
     public let title: String
-    public let window: String?
-    public let timeEst: String?
-    public let tag: String?
-    public let tagColor: String?
     public let description: String
 
     public var id: Int { step }
@@ -46,31 +20,20 @@ public struct HeistStep: Codable, Equatable, Identifiable, Sendable {
 
 public struct Vault: Codable, Equatable, Identifiable, Sendable {
     public let id: String
-    public let contractNo: Int
     public let name: String
     public let location: String
     public let region: String
-    public let securityTier: SecurityTier
-    public let baseStatus: BaseStatus
-    public let priority: Priority
     public let payoutMin: Int
     public let payoutMax: Int
     public let swatResponseSeconds: Int
-    public let cctvCameras: Int
-    public let armoredGuards: Int
-    public let entryVector: String
-    /// Whether the vault can be entered from the back. Nil while unknown.
     public let backEntryPossible: Bool?
     public let lootType: String
     public let getawayStrategy: String
-    public let defaultIntelNote: String
     public let coordinates: Coordinate
     public let heistPlan: [HeistStep]
 }
 
 extension Vault {
-    public var displayCode: String { "#" + id.uppercased() }
-    /// "YES", "NO" or "UNKNOWN" while the catalog does not say.
     public var backEntryLabel: String {
         switch backEntryPossible {
         case true?: "YES"
@@ -80,10 +43,6 @@ extension Vault {
     }
     public var payoutShort: String { "$\(payoutMin / 1000)k – $\(payoutMax / 1000)k" }
     public var payoutLong: String { "\(Money.format(payoutMin)) – \(Money.format(payoutMax))" }
-
-    public func displayStatus(isRobbed: Bool) -> String {
-        isRobbed ? "ROBBED" : baseStatus.rawValue
-    }
 }
 
 public enum Money {

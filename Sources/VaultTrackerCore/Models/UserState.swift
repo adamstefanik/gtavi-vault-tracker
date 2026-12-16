@@ -4,7 +4,6 @@ import Foundation
 public struct UserState: Codable, Equatable, Sendable {
     public var robbedIds: Set<String> = []
     public var robbedAt: [String: Date] = [:]
-    public var bookmarkedIds: Set<String> = []
     public var intelNotes: [String: String] = [:]
 
     public init() {}
@@ -14,7 +13,6 @@ public struct UserState: Codable, Equatable, Sendable {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         robbedIds = try values.decodeIfPresent(Set<String>.self, forKey: .robbedIds) ?? []
         robbedAt = try values.decodeIfPresent([String: Date].self, forKey: .robbedAt) ?? [:]
-        bookmarkedIds = try values.decodeIfPresent(Set<String>.self, forKey: .bookmarkedIds) ?? []
         intelNotes = try values.decodeIfPresent([String: String].self, forKey: .intelNotes) ?? [:]
     }
 }

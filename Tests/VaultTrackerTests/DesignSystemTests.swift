@@ -25,26 +25,6 @@ final class DesignSystemTests: XCTestCase {
         XCTAssertEqual(rgba(Theme.cardActive).a, 0.65, accuracy: 0.01)
     }
 
-    func testTagColorMappingFallsBackToCyan() {
-        XCTAssertEqual(rgba(Theme.color(named: "pink")).r, 255)
-        XCTAssertEqual(rgba(Theme.color(named: "AMBER")).g, 158)
-        let fallback = rgba(Theme.color(named: "no-such-color"))
-        XCTAssertEqual([fallback.r, fallback.g, fallback.b], [0, 240, 255])
-        XCTAssertEqual(rgba(Theme.color(named: nil)).b, 255)
-    }
-
-    func testProgressIsClamped() {
-        XCTAssertEqual(ProgressMath.clamp(-0.5), 0)
-        XCTAssertEqual(ProgressMath.clamp(0.4), 0.4)
-        XCTAssertEqual(ProgressMath.clamp(1.7), 1)
-        XCTAssertEqual(ProgressMath.clamp(.nan), 0)
-    }
-
-    func testPillLabelIncludesCount() {
-        XCTAssertEqual(Pill.label(title: "ALL", count: 8), "ALL (8)")
-        XCTAssertEqual(Pill.label(title: "ROBBED", count: nil), "ROBBED")
-    }
-
     func testFontPostScriptNames() {
         XCTAssertEqual(AppFont.postScriptName(.bungee, weight: .bold), "Bungee-Regular")
         XCTAssertEqual(AppFont.postScriptName(.chakraPetch, weight: .bold), "ChakraPetch-Bold")

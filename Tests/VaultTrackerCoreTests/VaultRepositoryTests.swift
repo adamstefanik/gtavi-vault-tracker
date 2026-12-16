@@ -33,10 +33,10 @@ final class VaultRepositoryTests: XCTestCase {
     func testStateSurvivesRestart() {
         let persistence = MockPersistence()
         let first = makeRepository(persistence)
-        first.toggleBookmark("b")
+        first.toggleRobbed("b")
         first.updateNote("drill", for: "a")
         let second = makeRepository(persistence)
-        XCTAssertTrue(second.isBookmarked("b"))
+        XCTAssertTrue(second.isRobbed("b"))
         XCTAssertEqual(second.note(for: "a"), "drill")
     }
 
@@ -95,15 +95,6 @@ final class VaultRepositoryTests: XCTestCase {
         guard case .error = repository.phase else { return XCTFail("expected error, got \(repository.phase)") }
     }
 
-
-    func testSecondBookmarkToggleRemovesIt() {
-        let persistence = MockPersistence()
-        let repository = makeRepository(persistence)
-        repository.toggleBookmark("a")
-        repository.toggleBookmark("a")
-        XCTAssertFalse(repository.isBookmarked("a"))
-        XCTAssertTrue(persistence.state.bookmarkedIds.isEmpty)
-    }
 
     func testSaveErrorIsClearedByNextSuccessfulSave() {
         let persistence = MockPersistence()

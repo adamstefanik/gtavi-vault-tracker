@@ -45,20 +45,6 @@ enum Theme {
         static let large: CGFloat = 16
         static let small: CGFloat = 12
     }
-
-    /// Maps a catalog `tagColor` string to a theme color. Unknown values fall back to cyan.
-    static func color(named name: String?) -> Color {
-        switch name?.lowercased() {
-        case "pink": primaryPink
-        case "amber", "yellow": amber
-        case "orange": orange
-        case "red": danger
-        case "green": success
-        case "teal": teal
-        case "gold": textGold
-        default: cyan
-        }
-    }
 }
 
 extension Color {

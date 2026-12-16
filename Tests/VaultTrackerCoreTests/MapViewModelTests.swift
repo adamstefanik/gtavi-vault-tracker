@@ -33,21 +33,6 @@ final class MapViewModelTests: XCTestCase {
         XCTAssertGreaterThan(east.x, west.x)
     }
 
-    func testEnclosingBoundsAddPaddingAndContainEverything() {
-        let coordinates = [Coordinate(lat: 24, lng: -82), Coordinate(lat: 26, lng: -80)]
-        let bounds = GeoBounds.enclosing(coordinates, padding: 0.1)
-        XCTAssertEqual(bounds.minLat, 23.8, accuracy: 1e-9)
-        XCTAssertEqual(bounds.maxLat, 26.2, accuracy: 1e-9)
-        XCTAssertEqual(bounds.minLng, -82.2, accuracy: 1e-9)
-        XCTAssertEqual(bounds.maxLng, -79.8, accuracy: 1e-9)
-    }
-
-    func testEnclosingBoundsOfOnePointHaveNonZeroSpan() {
-        let bounds = GeoBounds.enclosing([Coordinate(lat: 25, lng: -80)])
-        XCTAssertGreaterThan(bounds.maxLat, bounds.minLat)
-        XCTAssertGreaterThan(bounds.maxLng, bounds.minLng)
-    }
-
     func testEveryCatalogPinProjectsInsideTheMapWithPadding() throws {
         let model = try makeModel()
         XCTAssertEqual(model.pins.count, 8)

@@ -21,7 +21,6 @@ public final class VaultDetailViewModel {
     /// Nil when a sync removed the vault while its detail was open.
     public var vault: Vault? { repository.vault(id: vaultId) }
     public var isRobbed: Bool { repository.isRobbed(vaultId) }
-    public var isBookmarked: Bool { repository.isBookmarked(vaultId) }
     public var actionLabel: String { isRobbed ? "UNMARK" : "MARK AS ROBBED" }
 
     public var actionCaption: String {
@@ -36,7 +35,6 @@ public final class VaultDetailViewModel {
     public var briefingTitle: String { "HOW TO HIT \(vault?.name.uppercased() ?? "THE VAULT")" }
     public var playbookSections: [PlaybookSection] { HeistPlaybook.sections }
     public var heistSteps: [HeistStep] { vault?.heistPlan ?? [] }
-    public var expectedWanted: String { HeistPlaybook.expectedWanted }
 
     public var briefingIntro: String {
         guard let vault else { return HeistPlaybook.intro }
@@ -44,7 +42,6 @@ public final class VaultDetailViewModel {
     }
 
     public func toggleRobbed() { repository.toggleRobbed(vaultId) }
-    public func toggleBookmark() { repository.toggleBookmark(vaultId) }
 
     public func editNote(_ text: String) {
         guard text != note else { return }

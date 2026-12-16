@@ -76,10 +76,6 @@ public final class MapViewModel {
         pin.name.uppercased()
     }
 
-    public static func compactPayout(_ vault: Vault) -> String {
-        "$\(vault.payoutMin / 1000)K–$\(vault.payoutMax / 1000)K"
-    }
-
     public func swatLabel(for vault: Vault) -> String { "\(vault.swatResponseSeconds)s" }
 
     // MARK: Camera
