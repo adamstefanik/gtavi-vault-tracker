@@ -99,6 +99,21 @@ gtavi-vault-tracker/
 └── README.md
 ```
 
+## Who did what
+
+| Layer | Adam | Samuel |
+|---|---|---|
+| **Core / Models** | `Vault`, `Catalog`, `UserState`, `AppInfo` | `HeistPlaybook` |
+| **Core / Data** | `VaultRepository`, `CatalogService`, `PersistenceService`, `BundledCatalog` | |
+| **Core / ViewModels** | `VaultListViewModel`, `VaultDetailViewModel` | `AppShellViewModel`, `MapViewModel`, `MapGeometry`, `SettingsViewModel` |
+| **Core / Resources** | `vaults.json` (shared edits) | |
+| **UI / App** | `RootView`, `VaultTrackerApp` | `AppTabBar`, `TopBar`, `SaveErrorBanner`, `DebugLaunchOptions` |
+| **UI / Vaults** | `VaultListView`, `InterimStyle` | |
+| **UI / Vault detail** | `VaultDetailView`, `VaultLocationCard` | `HeistBriefingView` |
+| **UI / Map** | `MapBackdrop` | `MapScreen`, `MapPinView`, `IntelDrawer` |
+| **UI / Settings** | | `SettingsView` |
+| **UI / Design system** | | all |
+
 ## License
 
 [MIT](LICENSE). Made by [Adam S. Štefánik](https://github.com/adamstefanik) and
