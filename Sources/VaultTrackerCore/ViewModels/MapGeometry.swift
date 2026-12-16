@@ -36,23 +36,6 @@ public struct GeoBounds: Equatable, Sendable {
         return GeoBounds(minLat: 24, maxLat: 28, minLng: -80.5 - halfSpan, maxLng: -80.5 + halfSpan)
     }()
 
-    /// Smallest box around the coordinates, grown by `padding` (a fraction of each span) on every side.
-    public static func enclosing(_ coordinates: [Coordinate], padding: Double = 0.12) -> GeoBounds {
-        guard let first = coordinates.first else {
-            return GeoBounds(minLat: 24, maxLat: 26, minLng: -82, maxLng: -80)
-        }
-        var minLat = first.lat, maxLat = first.lat, minLng = first.lng, maxLng = first.lng
-        for c in coordinates {
-            minLat = min(minLat, c.lat); maxLat = max(maxLat, c.lat)
-            minLng = min(minLng, c.lng); maxLng = max(maxLng, c.lng)
-        }
-        // A single point (or a line) would give a zero span.
-        let latPad = max(maxLat - minLat, 0.1) * padding
-        let lngPad = max(maxLng - minLng, 0.1) * padding
-        return GeoBounds(minLat: minLat - latPad, maxLat: maxLat + latPad,
-                         minLng: minLng - lngPad, maxLng: maxLng + lngPad)
-    }
-
     /// Linear projection: north is up, so latitude is inverted.
     public func project(_ coordinate: Coordinate) -> MapPoint {
         let width = max(maxLng - minLng, .leastNonzeroMagnitude)

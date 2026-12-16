@@ -22,7 +22,6 @@ final class SettingsViewModelTests: XCTestCase {
         XCTAssertEqual(model.catalogVersionLabel, "v1")
         XCTAssertEqual(model.lastSyncLabel, "NEVER")
         XCTAssertEqual(model.networkLabel, "NOT CHECKED YET")
-        XCTAssertFalse(model.isNetworkProblem)
     }
 
     func testSyncNowShowsOnlineVersionAndLastSyncTime() async {
@@ -37,7 +36,6 @@ final class SettingsViewModelTests: XCTestCase {
     func testSyncNowOfflineKeepsCachedIntel() async {
         await model.syncNow()
         XCTAssertEqual(model.networkLabel, "OFFLINE // CACHED INTEL")
-        XCTAssertTrue(model.isNetworkProblem)
         XCTAssertEqual(model.catalogVersionLabel, "v1")
         XCTAssertEqual(model.lastSyncLabel, "NEVER")
     }
@@ -46,14 +44,12 @@ final class SettingsViewModelTests: XCTestCase {
         catalogService.remote = .failure(CatalogSyncError.badStatus(500))
         await model.syncNow()
         XCTAssertEqual(model.networkLabel, "SYNC FAILED // CACHED INTEL")
-        XCTAssertTrue(model.isNetworkProblem)
     }
 
     // MARK: Reset
 
     func testResetClearsProgress() {
         repository.toggleRobbed("a")
-        repository.toggleBookmark("b")
         model.resetProgress()
         XCTAssertEqual(persistence.state, UserState())
         XCTAssertTrue(repository.robbedVaults.isEmpty)

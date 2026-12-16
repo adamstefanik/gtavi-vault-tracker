@@ -157,6 +157,8 @@ struct MapScreen: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(isOn ? Theme.primaryPink : Theme.textPrimary)
                 .frame(width: 44, height: 44)
+                // The whole square is tappable, not only the thin symbol.
+                .contentShape(.rect)
                 .floatingGlass(in: .rect(cornerRadius: Theme.Radius.small), tint: isOn ? Theme.primaryPink.opacity(0.5) : nil)
         }
         .buttonStyle(.plain)

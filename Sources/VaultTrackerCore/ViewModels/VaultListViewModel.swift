@@ -29,8 +29,6 @@ public final class VaultListViewModel {
     public var vaults: [Vault] { repository.vaults }
 
     public func isRobbed(_ vault: Vault) -> Bool { repository.isRobbed(vault.id) }
-    public func isBookmarked(_ vault: Vault) -> Bool { repository.isBookmarked(vault.id) }
-    public func status(of vault: Vault) -> String { vault.displayStatus(isRobbed: isRobbed(vault)) }
 
     public func toggleRobbed(_ vault: Vault) {
         let wasUnlocked = isTrophyUnlocked

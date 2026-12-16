@@ -19,7 +19,7 @@ struct SettingsView: View {
         .confirmationDialog("Reset all progress?", isPresented: $isConfirmingReset, titleVisibility: .visible) {
             Button("Reset progress", role: .destructive) { model.resetProgress() }
         } message: {
-            Text("Robbed vaults, bookmarks and notes will be cleared. The catalog and your settings stay.")
+            Text("Robbed vaults and notes will be cleared. The catalog and your settings stay.")
         }
     }
 

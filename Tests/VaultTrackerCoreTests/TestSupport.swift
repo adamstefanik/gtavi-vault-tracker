@@ -14,11 +14,11 @@ final class MockPersistence: PersistenceServicing, @unchecked Sendable {
     }
 }
 
-func makeVault(_ id: String, tier: SecurityTier = .low, name: String? = nil, plan: [HeistStep] = []) -> Vault {
-    Vault(id: id, contractNo: 1, name: name ?? "Vault \(id)", location: "Location \(id)", region: "Region",
-          securityTier: tier, baseStatus: .readyForBreach, priority: .alpha, payoutMin: 100_000, payoutMax: 200_000,
-          swatResponseSeconds: 60, cctvCameras: 1, armoredGuards: 1, entryVector: "Roof", backEntryPossible: nil, lootType: "Cash",
-          getawayStrategy: "Boat", defaultIntelNote: "Default \(id)", coordinates: Coordinate(lat: 25, lng: -80),
+func makeVault(_ id: String, name: String? = nil, plan: [HeistStep] = []) -> Vault {
+    Vault(id: id, name: name ?? "Vault \(id)", location: "Location \(id)", region: "Region",
+          payoutMin: 100_000, payoutMax: 200_000,
+          swatResponseSeconds: 60, backEntryPossible: nil, lootType: "Cash",
+          getawayStrategy: "Boat", coordinates: Coordinate(lat: 25, lng: -80),
           heistPlan: plan)
 }
 
